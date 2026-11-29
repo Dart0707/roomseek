@@ -95,7 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const blue = Color(0xFF2563EB);
+    const blue = Color.fromRGBO(255, 193, 7, 1);
     const navy = Color(0xFF172554);
 
     return Scaffold(

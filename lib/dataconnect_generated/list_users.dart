@@ -1,17 +1,17 @@
 part of 'generated.dart';
 
 class ListUsersVariablesBuilder {
-
+  
   final FirebaseDataConnect _dataConnect;
   ListUsersVariablesBuilder(this._dataConnect, );
   Deserializer<ListUsersData> dataDeserializer = (dynamic json)  => ListUsersData.fromJson(jsonDecode(json));
-
+  
   Future<QueryResult<ListUsersData, void>> execute({QueryFetchPolicy fetchPolicy = QueryFetchPolicy.preferCache}) {
     return ref().execute(fetchPolicy: fetchPolicy);
   }
 
   QueryRef<ListUsersData, void> ref() {
-
+    
     return _dataConnect.query("ListUsers", dataDeserializer, emptySerializer, null);
   }
 }
@@ -23,7 +23,7 @@ class ListUsersUsers {
   final String college;
   final EnumValue<Role> role;
   ListUsersUsers.fromJson(dynamic json):
-
+  
   idNum = nativeFromJson<String>(json['idNum']),
   name = nativeFromJson<String>(json['name']),
   college = nativeFromJson<String>(json['college']),
@@ -38,22 +38,22 @@ class ListUsersUsers {
     }
 
     final ListUsersUsers otherTyped = other as ListUsersUsers;
-    return idNum == otherTyped.idNum &&
-    name == otherTyped.name &&
-    college == otherTyped.college &&
+    return idNum == otherTyped.idNum && 
+    name == otherTyped.name && 
+    college == otherTyped.college && 
     role == otherTyped.role;
-
+    
   }
   @override
   int get hashCode => Object.hashAll([idNum.hashCode, name.hashCode, college.hashCode, role.hashCode]);
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
     json['idNum'] = nativeToJson<String>(idNum);
     json['name'] = nativeToJson<String>(name);
     json['college'] = nativeToJson<String>(college);
-    json['role'] =
+    json['role'] = 
     roleSerializer(role)
     ;
     return json;
@@ -71,7 +71,7 @@ class ListUsersUsers {
 class ListUsersData {
   final List<ListUsersUsers> users;
   ListUsersData.fromJson(dynamic json):
-
+  
   users = (json['users'] as List<dynamic>)
         .map((e) => ListUsersUsers.fromJson(e))
         .toList();
@@ -86,11 +86,11 @@ class ListUsersData {
 
     final ListUsersData otherTyped = other as ListUsersData;
     return users == otherTyped.users;
-
+    
   }
   @override
   int get hashCode => users.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -102,3 +102,4 @@ class ListUsersData {
     required this.users,
   });
 }
+

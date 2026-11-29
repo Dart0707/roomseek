@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'schedule_screen.dart';
 import 'profile_screen.dart';
-// import 'home_screen.dart';
+import 'admin_screen.dart';
+import 'reservation_requests_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -13,44 +14,226 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  int _selectedIndex = 1; // Defaults to the middle Schedule screen
+  int _selectedIndex = 1;
+  int _adminTab = 0;
+
+  bool _navHidden = false;
+  bool _isDragging = false;
+  double _navOffset = 0;
+  double _handleDragDistance = 0;
+
+  bool get isAdmin => widget.user['role']?.toString().toUpperCase() == 'ADMIN';
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final barWidth = screenWidth - 48;
+
     final List<Widget> pages = [
-      const Center(child: Text('Home Page')), // Replace with HomeScreen(user: widget.user)
-      const ScheduleScreen(),
-      ProfileScreen(user: widget.user), // <-- Removed 'const' here
+      const Center(child: Text('Home Page')),
+      ScheduleScreen(user: widget.user),
+
+      if (isAdmin) _buildAdminPage(),
+
+      ProfileScreen(user: widget.user),
+    ];
+
+    final List<IconData> icons = [
+      Icons.home_outlined,
+      Icons.calendar_today_outlined,
+
+      if (isAdmin) Icons.admin_panel_settings_outlined,
+
+      Icons.person_outline,
     ];
 
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-        child: Container(
-          height: 60,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1C1C1E),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+      body: IndexedStack(index: _selectedIndex, children: pages),
+
+      bottomNavigationBar: SizedBox(
+        height: 80,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            // MAIN NAVIGATION BAR
+            AnimatedPositioned(
+              duration: _isDragging
+                  ? Duration.zero
+                  : const Duration(milliseconds: 300),
+              curve: Curves.easeInOutCubic,
+              left: _navHidden ? screenWidth : 24 + _navOffset,
+              bottom: 20,
+              width: barWidth,
+              height: 60,
+              child: GestureDetector(
+                onHorizontalDragStart: (_) {
+                  setState(() {
+                    _isDragging = true;
+                  });
+                },
+                onHorizontalDragUpdate: (details) {
+                  setState(() {
+                    _navOffset = (_navOffset + details.delta.dx).clamp(
+                      0.0,
+                      barWidth,
+                    );
+                  });
+                },
+                onHorizontalDragEnd: (details) {
+                  final shouldHide =
+                      _navOffset > 70 || (details.primaryVelocity ?? 0) > 600;
+
+                  setState(() {
+                    _isDragging = false;
+                    _navHidden = shouldHide;
+                    _navOffset = 0;
+                  });
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1C1C1E),
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(
+                      icons.length,
+                      (index) =>
+                          _buildNavItem(icon: icons[index], index: index),
+                    ),
+                  ),
+                ),
               ),
+            ),
+
+            // COLLAPSED FLOATING HANDLE
+            if (_navHidden)
+              Positioned(
+                left: 24,
+                bottom: 20,
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _navHidden = false;
+                    });
+                  },
+                  onHorizontalDragStart: (_) {
+                    _handleDragDistance = 0;
+                  },
+                  onHorizontalDragUpdate: (details) {
+                    _handleDragDistance += details.delta.dx;
+                  },
+                  onHorizontalDragEnd: (_) {
+                    if (_handleDragDistance < -20) {
+                      setState(() {
+                        _navHidden = false;
+                      });
+                    }
+                    _handleDragDistance = 0;
+                  },
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1C1C1E),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.chevron_left,
+                      color: Color(0xFFFACC15),
+                      size: 30,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ADMIN PAGE WITH ROOMS AND REQUESTS PILLS
+  Widget _buildAdminPage() {
+    return Column(
+      children: [
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Admin Dashboard',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 20),
+
+                Row(
+                  children: [
+                    Expanded(child: _adminPill('ROOMS', 0)),
+                    const SizedBox(width: 24),
+                    Expanded(child: _adminPill('REQUESTS', 1)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        Expanded(
+          child: IndexedStack(
+            index: _adminTab,
+            children: [
+              const AdminScreen(),
+              ReservationRequestsScreen(isActive: _adminTab == 1),
             ],
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _buildNavItem(icon: Icons.home_outlined, index: 0),
-              _buildNavItem(icon: Icons.calendar_today_outlined, index: 1),
-              _buildNavItem(icon: Icons.person_outline, index: 2),
-            ],
+        ),
+      ],
+    );
+  }
+
+  Widget _adminPill(String label, int index) {
+    final isSelected = _adminTab == index;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _adminTab = index;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF222222) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFF222222)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: isSelected ? Colors.white : Colors.black,
           ),
         ),
       ),
@@ -59,8 +242,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildNavItem({required IconData icon, required int index}) {
     final isSelected = _selectedIndex == index;
+
     return GestureDetector(
-      onTap: () => setState(() => _selectedIndex = index),
+      onTap: () {
+        setState(() {
+          _selectedIndex = index;
+        });
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: isSelected ? 105 : 54,

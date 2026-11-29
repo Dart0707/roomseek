@@ -157,6 +157,213 @@ server.post("/api/rooms", async (req, res) => {
     }
 });
 
+
+// Check room availability based on selected date and time
+server.get("/api/rooms/availability", async (req, res) => {
+    try {
+        const { fromTime, toTime, date } = req.query;
+
+        if (!fromTime || !toTime || !date) {
+            return res.status(400).json({
+                message: "Please provide fromTime, toTime, and date."
+            });
+        }
+
+        // Validate date format
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            return res.status(400).json({
+                message: "Invalid date format. Use YYYY-MM-DD."
+            });
+        }
+
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+        if (!dateRegex.test(date)) {
+            return res.status(400).json({
+                message: "Invalid reservation date format. Use YYYY-MM-DD."
+            });
+        }
+
+        const selectedDate = new Date(`${date}T00:00:00Z`);
+
+        if (
+            Number.isNaN(selectedDate.getTime()) ||
+            selectedDate.toISOString().slice(0, 10) !== date
+        ) {
+            return res.status(400).json({
+                message: "Invalid reservation date."
+            });
+        }
+
+        // Automatically determine weekday
+        const day = selectedDate.toLocaleDateString("en-US", {
+            weekday: "long",
+            timeZone: "UTC"
+        });
+
+        // Convert 12-hour time to minutes
+        const toMinutes = (time) => {
+            if (typeof time !== "string") return null;
+
+            const match = time.trim().match(
+                /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+            );
+
+            if (!match) return null;
+
+            let hours = Number(match[1]);
+            const minutes = Number(match[2]);
+            const period = match[3].toUpperCase();
+
+            if (
+                hours < 1 ||
+                hours > 12 ||
+                minutes < 0 ||
+                minutes > 59
+            ) {
+                return null;
+            }
+
+            if (period === "PM" && hours !== 12) {
+                hours += 12;
+            } else if (period === "AM" && hours === 12) {
+                hours = 0;
+            }
+
+            return hours * 60 + minutes;
+        };
+
+        const selectedStart = toMinutes(fromTime);
+        const selectedEnd = toMinutes(toTime);
+
+        if (
+            selectedStart === null ||
+            selectedEnd === null ||
+            selectedStart >= selectedEnd
+        ) {
+            return res.status(400).json({
+                message: "Please provide valid start and end times."
+            });
+        }
+
+        // Retrieve rooms
+        const roomsResult = await dc.executeGraphqlRead(`
+            query {
+                rooms {
+                    roomId
+                    roomNumber
+                    building
+                    floor
+                }
+            }
+        `);
+
+        // Retrieve regular room schedules
+        const schedulesResult = await dc.executeGraphqlRead(`
+            query {
+                schedules {
+                    schedId
+                    roomId
+                    day
+                    fromTime
+                    toTime
+                }
+            }
+        `);
+
+        // Retrieve existing reservations
+        const reservationsResult = await dc.executeGraphqlRead(`
+            query {
+                reservations {
+                    reservationId
+                    roomId
+                    date
+                    fromTime
+                    toTime
+                    status
+                }
+            }
+        `);
+
+        const rooms = roomsResult.data?.rooms || [];
+        const schedules = schedulesResult.data?.schedules || [];
+        const reservations = reservationsResult.data?.reservations || [];
+
+        // Check each room
+        const availableRooms = rooms.map((room) => {
+
+            // Find schedules for this room and weekday
+            const roomSchedules = schedules.filter(
+                (schedule) =>
+                    schedule.roomId === room.roomId &&
+                    schedule.day.toLowerCase() === day.toLowerCase()
+            );
+
+            // Check whether requested time fits a regular schedule
+            const hasSchedule = roomSchedules.some((schedule) => {
+                const scheduleStart = toMinutes(schedule.fromTime);
+                const scheduleEnd = toMinutes(schedule.toTime);
+
+                return (
+                    scheduleStart !== null &&
+                    scheduleEnd !== null &&
+                    scheduleStart <= selectedStart &&
+                    scheduleEnd >= selectedEnd
+                );
+            });
+
+            // Find overlapping pending or approved reservations
+            const hasReservationConflict = reservations.some(
+                (reservation) => {
+                    if (
+                        reservation.roomId !== room.roomId ||
+                        reservation.date !== date ||
+                        !["PENDING", "APPROVED"].includes(reservation.status)
+                    ) {
+                        return false;
+                    }
+
+                    const existingStart = toMinutes(reservation.fromTime);
+                    const existingEnd = toMinutes(reservation.toTime);
+
+                    if (
+                        existingStart === null ||
+                        existingEnd === null
+                    ) {
+                        return false;
+                    }
+
+                    return (
+                        selectedStart < existingEnd &&
+                        selectedEnd > existingStart
+                    );
+                }
+            );
+
+            const isAvailable =
+                hasSchedule && !hasReservationConflict;
+
+            return {
+                ...room,
+                isOccupied: !isAvailable,
+                schedules: roomSchedules
+            };
+        });
+
+        res.json({
+            rooms: availableRooms
+        });
+
+    } catch (error) {
+        console.error("Room availability retrieval failed:", error);
+
+        res.status(500).json({
+            message: "Failed to retrieve room availability."
+        });
+    }
+});
+
+
 // Delete a room schedule
 server.delete("/api/schedules/:schedId", async (req, res) => {
     try {
@@ -218,7 +425,6 @@ server.get("/api/schedules", async (req, res) => {
     }
 });
 
-// Create a new room schedule
 // Create a new room schedule
 server.post("/api/schedules", async (req, res) => {
     try {
@@ -298,6 +504,42 @@ server.post("/api/schedules", async (req, res) => {
     }
 });
 
+// UPDATE SCHEDULE
+server.put("/api/schedules/:schedId", async (req, res) => {
+    try {
+        const { schedId } = req.params;
+        const { roomId, day, fromTime, toTime } = req.body;
+
+        const mutation = `
+      mutation UpdateSchedule(
+        $schedId: String!,
+        $roomId: String!,
+        $day: String!,
+        $fromTime: String!,
+        $toTime: String!
+      ) {
+        schedule_update(
+          key: { schedId: $schedId },
+          data: {
+            roomId: $roomId,
+            day: $day,
+            fromTime: $fromTime,
+            toTime: $toTime
+          }
+        )
+      }
+    `;
+
+        await dc.executeGraphql(mutation, {
+            variables: { schedId, roomId, day, fromTime, toTime }
+        });
+
+        res.json({ message: "Schedule updated successfully!" });
+    } catch (error) {
+        console.error("Update schedule error:", error);
+        res.status(500).json({ message: "Failed to update schedule." });
+    }
+});
 
 
 server.post("/api/register", async (req, res) => {
@@ -479,16 +721,37 @@ server.post("/api/login", async (req, res) => {
 });
 
 // Get all reservations (temporary inspection endpoint)
+
+// Get all reservations
+
+ // Get all reservations with requestor and room details
 server.get("/api/reservations", async (req, res) => {
     try {
         const result = await dc.executeGraphqlRead(`
             query {
                 reservations {
-                    resId
-                    schedId
+                    reservationId
+
+                    roomId
+                    roomInfo {
+                        roomNumber
+                        building
+                        floor
+                    }
+
                     idNum
-                    reservationDate
+                    userInfo {
+                        name
+                        email
+                        college
+                    }
+
+                    date
+                    fromTime
+                    toTime
+                    reason
                     status
+                    createdAt
                 }
             }
         `);
@@ -499,10 +762,383 @@ server.get("/api/reservations", async (req, res) => {
         console.error("Reservation retrieval failed:", error);
 
         res.status(500).json({
-            message: "Failed to retrieve reservations"
+            message: "Failed to retrieve reservations."
         });
     }
 });
+
+// Approve or reject a reservation
+server.put("/api/reservations/:reservationId/status", async (req, res) => {
+    try {
+        const { reservationId } = req.params;
+        const { status } = req.body;
+
+        // Only allow APPROVED or REJECTED
+        if (!["APPROVED", "REJECTED"].includes(status)) {
+            return res.status(400).json({
+                message: "Invalid status. Use APPROVED or REJECTED."
+            });
+        }
+
+        if (!reservationId) {
+            return res.status(400).json({
+                message: "Reservation ID is required."
+            });
+        }
+
+        // Check if reservation exists
+        const existingResult = await dc.executeGraphqlRead(`
+            query FindReservation($reservationId: String!) {
+                reservations(where: {
+                    reservationId: { eq: $reservationId }
+                }) {
+                    reservationId
+                    status
+                }
+            }
+        `, {
+            variables: { reservationId }
+        });
+
+        const reservation = existingResult.data?.reservations?.[0];
+
+        if (!reservation) {
+            return res.status(404).json({
+                message: "Reservation not found."
+            });
+        }
+
+        // Only pending reservations can be processed
+        if (reservation.status !== "PENDING") {
+            return res.status(409).json({
+                message: "This reservation has already been processed."
+            });
+        }
+
+        // Update reservation status
+        const mutation = `
+            mutation UpdateReservationStatus(
+                $reservationId: String!
+                $status: ReservationStatus!
+            ) {
+                reservation_update(
+                    key: { reservationId: $reservationId }
+                    data: { status: $status }
+                )
+            }
+        `;
+
+        await dc.executeGraphql(mutation, {
+            variables: {
+                reservationId,
+                status
+            }
+        });
+
+        return res.json({
+            message: `Reservation ${status.toLowerCase()} successfully!`,
+            reservationId,
+            status
+        });
+
+    } catch (error) {
+        console.error("Reservation status update failed:", error);
+
+        res.status(500).json({
+            message: "Failed to update reservation status."
+        });
+    }
+});
+
+// Create a reservation request
+server.post("/api/reservations", async (req, res) => {
+    try {
+        const {
+            roomId,
+            idNum,
+            date,
+            fromTime,
+            toTime,
+            reason
+        } = req.body;
+
+        console.log("Received date:", date);
+        console.log("Date type:", typeof date);
+        console.log("Parsed date:", new Date(`${date}T00:00:00Z`));
+        console.log("ISO date:", new Date(`${date}T00:00:00Z`).toISOString());
+
+        // Validate required fields
+        if (
+            !roomId ||
+            !idNum ||
+            !date ||
+            !fromTime ||
+            !toTime ||
+            !reason?.trim()
+        ) {
+            return res.status(400).json({
+                message: "Please provide all reservation details."
+            });
+        }
+
+        // Validate date format: YYYY-MM-DD
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            return res.status(400).json({
+                message: "Invalid date format. Use YYYY-MM-DD."
+            });
+        }
+
+        const selectedDate = new Date(`${date}T00:00:00Z`);
+
+        console.log("Selected date:", selectedDate);
+        console.log("Selected date ISO:", selectedDate.toISOString().slice(0, 10));
+        console.log("Original date:", date);
+        console.log("Comparison:", selectedDate.toISOString().slice(0, 10) === date);
+
+
+        if (
+            Number.isNaN(selectedDate.getTime()) ||
+            selectedDate.toISOString().slice(0, 10) !== date
+        ) {
+            return res.status(400).json({
+                message: "Invalid reservation date."
+            });
+        }
+
+
+        // Convert 12-hour time to minutes
+        const toMinutes = (time) => {
+            const match = time.trim().match(
+                /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+            );
+
+            if (!match) return null;
+
+            let hours = Number(match[1]);
+            const minutes = Number(match[2]);
+            const period = match[3].toUpperCase();
+
+            if (
+                hours < 1 ||
+                hours > 12 ||
+                minutes < 0 ||
+                minutes > 59
+            ) {
+                return null;
+            }
+
+            if (period === "PM" && hours !== 12) {
+                hours += 12;
+            } else if (period === "AM" && hours === 12) {
+                hours = 0;
+            }
+
+            return hours * 60 + minutes;
+        };
+
+        const selectedStart = toMinutes(fromTime);
+        const selectedEnd = toMinutes(toTime);
+
+        if (
+            selectedStart === null ||
+            selectedEnd === null ||
+            selectedStart >= selectedEnd
+        ) {
+            return res.status(400).json({
+                message: "Please provide valid start and end times."
+            });
+        }
+
+        // Check if room exists
+        const roomResult = await dc.executeGraphqlRead(`
+            query FindRoom($roomId: String!) {
+                rooms(where: {
+                    roomId: { eq: $roomId }
+                }) {
+                    roomId
+                    roomNumber
+                    building
+                }
+            }
+        `, {
+            variables: { roomId }
+        });
+
+        if (!roomResult.data?.rooms?.length) {
+            return res.status(404).json({
+                message: "Room not found."
+            });
+        }
+
+        // Check if student exists
+        const userResult = await dc.executeGraphqlRead(`
+            query FindUser($idNum: String!) {
+                users(where: {
+                    idNum: { eq: $idNum }
+                }) {
+                    idNum
+                }
+            }
+        `, {
+            variables: { idNum }
+        });
+
+        if (!userResult.data?.users?.length) {
+            return res.status(404).json({
+                message: "Student account not found."
+            });
+        }
+
+        // Determine weekday of reservation
+        const day = selectedDate.toLocaleDateString("en-US", {
+            weekday: "long"
+        });
+
+        // Retrieve room schedules
+        const schedulesResult = await dc.executeGraphqlRead(`
+            query {
+                schedules {
+                    roomId
+                    day
+                    fromTime
+                    toTime
+                }
+            }
+        `);
+
+        const schedules = schedulesResult.data?.schedules || [];
+
+        // Verify requested time is within room availability
+        const hasValidSchedule = schedules.some((schedule) => {
+            if (
+                schedule.roomId !== roomId ||
+                schedule.day.toLowerCase() !== day.toLowerCase()
+            ) {
+                return false;
+            }
+
+            const scheduleStart = toMinutes(schedule.fromTime);
+            const scheduleEnd = toMinutes(schedule.toTime);
+
+            return (
+                scheduleStart !== null &&
+                scheduleEnd !== null &&
+                scheduleStart <= selectedStart &&
+                scheduleEnd >= selectedEnd
+            );
+        });
+
+        if (!hasValidSchedule) {
+            return res.status(409).json({
+                message: "The selected room is not available during this time."
+            });
+        }
+
+        // Retrieve existing reservations
+        const reservationsResult = await dc.executeGraphqlRead(`
+            query {
+                reservations {
+                    reservationId
+                    roomId
+                    date
+                    fromTime
+                    toTime
+                    status
+                }
+            }
+        `);
+
+        const reservations = reservationsResult.data?.reservations || [];
+
+        // Check overlapping PENDING or APPROVED reservations
+        const hasConflict = reservations.some((reservation) => {
+            if (
+                reservation.roomId !== roomId ||
+                reservation.date !== date ||
+                !["PENDING", "APPROVED"].includes(reservation.status)
+            ) {
+                return false;
+            }
+
+            const existingStart = toMinutes(reservation.fromTime);
+            const existingEnd = toMinutes(reservation.toTime);
+
+            if (
+                existingStart === null ||
+                existingEnd === null
+            ) {
+                return false;
+            }
+
+            return (
+                selectedStart < existingEnd &&
+                selectedEnd > existingStart
+            );
+        });
+
+        if (hasConflict) {
+            return res.status(409).json({
+                message: "This room has already been requested or reserved during that time."
+            });
+        }
+
+        
+        // Create reservation with PENDING status
+        const mutation = `
+            mutation CreateReservation(
+                $roomId: String!
+                $idNum: String!
+                $date: String!
+                $fromTime: String!
+                $toTime: String!
+                $reason: String!
+            ) {
+                reservation_insert(data: {
+                    roomId: $roomId
+                    idNum: $idNum
+                    date: $date
+                    fromTime: $fromTime
+                    toTime: $toTime
+                    reason: $reason
+                    status: PENDING
+                })
+            }
+        `;
+
+        await dc.executeGraphql(mutation, {
+            variables: {
+                roomId,
+                idNum,
+                date,
+                fromTime,
+                toTime,
+                reason: reason.trim()
+            }
+        });
+
+        return res.status(201).json({
+            message: "Reservation request submitted successfully!",
+            reservation: {
+                roomId,
+                idNum,
+                date,
+                fromTime,
+                toTime,
+                reason: reason.trim(),
+                status: "PENDING"
+            }
+        });
+
+
+    } catch (error) {
+        console.error("Reservation creation failed:", error);
+
+        res.status(500).json({
+            message: "Failed to create reservation."
+        });
+    }
+});
+
 
 // Start server
 const PORT = process.env.PORT || 5000;

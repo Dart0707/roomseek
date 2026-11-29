@@ -103,6 +103,65 @@ ref.subscribe(...);
 ```
 
 
+### GetRoomAvailability
+#### Required Arguments
+```dart
+String fromTime = ...;
+String toTime = ...;
+String day = ...;
+ExampleConnector.instance.getRoomAvailability(
+  fromTime: fromTime,
+  toTime: toTime,
+  day: day,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<GetRoomAvailabilityData, GetRoomAvailabilityVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await ExampleConnector.instance.getRoomAvailability(
+  fromTime: fromTime,
+  toTime: toTime,
+  day: day,
+);
+GetRoomAvailabilityData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String fromTime = ...;
+String toTime = ...;
+String day = ...;
+
+final ref = ExampleConnector.instance.getRoomAvailability(
+  fromTime: fromTime,
+  toTime: toTime,
+  day: day,
+).ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
 ### ListReservations
 #### Required Arguments
 ```dart
@@ -205,40 +264,19 @@ ref.execute();
 ### CreateSchedule
 #### Required Arguments
 ```dart
-String room = ...;
-DateTime date = ...;
-Timestamp fromTime = ...;
-Timestamp toTime = ...;
+String roomId = ...;
+String day = ...;
+String fromTime = ...;
+String toTime = ...;
 ExampleConnector.instance.createSchedule(
-  room: room,
-  date: date,
+  roomId: roomId,
+  day: day,
   fromTime: fromTime,
   toTime: toTime,
 ).execute();
 ```
 
-#### Optional Arguments
-We return a builder for each query. For CreateSchedule, we created `CreateScheduleBuilder`. For queries and mutations with optional parameters, we return a builder class.
-The builder pattern allows Data Connect to distinguish between fields that haven't been set and fields that have been set to null. A field can be set by calling its respective setter method like below:
-```dart
-class CreateScheduleVariablesBuilder {
-  ...
-   CreateScheduleVariablesBuilder reason(String? t) {
-   _reason.value = t;
-   return this;
-  }
 
-  ...
-}
-ExampleConnector.instance.createSchedule(
-  room: room,
-  date: date,
-  fromTime: fromTime,
-  toTime: toTime,
-)
-.reason(reason)
-.execute();
-```
 
 #### Return Type
 `execute()` returns a `OperationResult<CreateScheduleData, CreateScheduleVariables>`
@@ -252,8 +290,8 @@ class OperationResult<Data, Variables> {
 }
 
 final result = await ExampleConnector.instance.createSchedule(
-  room: room,
-  date: date,
+  roomId: roomId,
+  day: day,
   fromTime: fromTime,
   toTime: toTime,
 );
@@ -265,14 +303,14 @@ final ref = result.ref;
 Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
 An example of how to use the `Ref` object is shown below:
 ```dart
-String room = ...;
-DateTime date = ...;
-Timestamp fromTime = ...;
-Timestamp toTime = ...;
+String roomId = ...;
+String day = ...;
+String fromTime = ...;
+String toTime = ...;
 
 final ref = ExampleConnector.instance.createSchedule(
-  room: room,
-  date: date,
+  roomId: roomId,
+  day: day,
   fromTime: fromTime,
   toTime: toTime,
 ).ref();
@@ -283,34 +321,23 @@ ref.execute();
 ### CreateReservation
 #### Required Arguments
 ```dart
-String schedId = ...;
+String roomId = ...;
 String idNum = ...;
+String date = ...;
+String fromTime = ...;
+String toTime = ...;
+String reason = ...;
 ExampleConnector.instance.createReservation(
-  schedId: schedId,
+  roomId: roomId,
   idNum: idNum,
+  date: date,
+  fromTime: fromTime,
+  toTime: toTime,
+  reason: reason,
 ).execute();
 ```
 
-#### Optional Arguments
-We return a builder for each query. For CreateReservation, we created `CreateReservationBuilder`. For queries and mutations with optional parameters, we return a builder class.
-The builder pattern allows Data Connect to distinguish between fields that haven't been set and fields that have been set to null. A field can be set by calling its respective setter method like below:
-```dart
-class CreateReservationVariablesBuilder {
-  ...
-   CreateReservationVariablesBuilder status(ReservationStatus? t) {
-   _status.value = t;
-   return this;
-  }
 
-  ...
-}
-ExampleConnector.instance.createReservation(
-  schedId: schedId,
-  idNum: idNum,
-)
-.status(status)
-.execute();
-```
 
 #### Return Type
 `execute()` returns a `OperationResult<CreateReservationData, CreateReservationVariables>`
@@ -324,8 +351,12 @@ class OperationResult<Data, Variables> {
 }
 
 final result = await ExampleConnector.instance.createReservation(
-  schedId: schedId,
+  roomId: roomId,
   idNum: idNum,
+  date: date,
+  fromTime: fromTime,
+  toTime: toTime,
+  reason: reason,
 );
 CreateReservationData data = result.data;
 final ref = result.ref;
@@ -335,12 +366,72 @@ final ref = result.ref;
 Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
 An example of how to use the `Ref` object is shown below:
 ```dart
-String schedId = ...;
+String roomId = ...;
 String idNum = ...;
+String date = ...;
+String fromTime = ...;
+String toTime = ...;
+String reason = ...;
 
 final ref = ExampleConnector.instance.createReservation(
-  schedId: schedId,
+  roomId: roomId,
   idNum: idNum,
+  date: date,
+  fromTime: fromTime,
+  toTime: toTime,
+  reason: reason,
+).ref();
+ref.execute();
+```
+
+
+### CreateRoom
+#### Required Arguments
+```dart
+String roomNumber = ...;
+String building = ...;
+int floor = ...;
+ExampleConnector.instance.createRoom(
+  roomNumber: roomNumber,
+  building: building,
+  floor: floor,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<CreateRoomData, CreateRoomVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await ExampleConnector.instance.createRoom(
+  roomNumber: roomNumber,
+  building: building,
+  floor: floor,
+);
+CreateRoomData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String roomNumber = ...;
+String building = ...;
+int floor = ...;
+
+final ref = ExampleConnector.instance.createRoom(
+  roomNumber: roomNumber,
+  building: building,
+  floor: floor,
 ).ref();
 ref.execute();
 ```

@@ -25,13 +25,44 @@ query ListSchedules
   }
 }
 
+query GetRoomAvailability(
+  $fromTime: String!
+  $toTime: String!
+  $day: String!
+) @auth(level: PUBLIC) {
+  _select(
+    sql: """
+      SELECT
+        r.room_id AS "roomId",
+        r.room_number AS "roomNumber",
+        r.building,
+        r.floor,
+        EXISTS (
+          SELECT 1
+          FROM schedule s
+          WHERE s.room_id = r.room_id
+            AND s.day = $3
+            AND to_timestamp(s.from_time, 'HH12:MI AM')
+                < to_timestamp($2, 'HH12:MI AM')
+            AND to_timestamp(s.to_time, 'HH12:MI AM')
+                > to_timestamp($1, 'HH12:MI AM')
+        ) AS "isOccupied"
+      FROM room r
+    """,
+    params: [$fromTime, $toTime, $day]
+  )
+}
+
+
 query ListReservations
 @auth(level: PUBLIC, insecureReason: "Reservation listing is intentionally public for this prototype.") {
   reservations {
-    resId
-    schedId
+    reservationId
+    roomId
     idNum
-    reservationDate
+    date
+    fromTime
+    toTime
     status
   }
 }

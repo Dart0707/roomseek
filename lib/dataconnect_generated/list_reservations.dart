@@ -1,32 +1,38 @@
 part of 'generated.dart';
 
 class ListReservationsVariablesBuilder {
-
+  
   final FirebaseDataConnect _dataConnect;
   ListReservationsVariablesBuilder(this._dataConnect, );
   Deserializer<ListReservationsData> dataDeserializer = (dynamic json)  => ListReservationsData.fromJson(jsonDecode(json));
-
+  
   Future<QueryResult<ListReservationsData, void>> execute({QueryFetchPolicy fetchPolicy = QueryFetchPolicy.preferCache}) {
     return ref().execute(fetchPolicy: fetchPolicy);
   }
 
   QueryRef<ListReservationsData, void> ref() {
-
+    
     return _dataConnect.query("ListReservations", dataDeserializer, emptySerializer, null);
   }
 }
 
 @immutable
 class ListReservationsReservations {
-  final String resId;
-  final String schedId;
+  final String reservationId;
+  final String roomId;
   final String idNum;
+  final String date;
+  final String fromTime;
+  final String toTime;
   final EnumValue<ReservationStatus> status;
   ListReservationsReservations.fromJson(dynamic json):
-
-  resId = nativeFromJson<String>(json['resId']),
-  schedId = nativeFromJson<String>(json['schedId']),
+  
+  reservationId = nativeFromJson<String>(json['reservationId']),
+  roomId = nativeFromJson<String>(json['roomId']),
   idNum = nativeFromJson<String>(json['idNum']),
+  date = nativeFromJson<String>(json['date']),
+  fromTime = nativeFromJson<String>(json['fromTime']),
+  toTime = nativeFromJson<String>(json['toTime']),
   status = reservationStatusDeserializer(json['status']);
   @override
   bool operator ==(Object other) {
@@ -38,31 +44,40 @@ class ListReservationsReservations {
     }
 
     final ListReservationsReservations otherTyped = other as ListReservationsReservations;
-    return resId == otherTyped.resId &&
-    schedId == otherTyped.schedId &&
-    idNum == otherTyped.idNum &&
+    return reservationId == otherTyped.reservationId && 
+    roomId == otherTyped.roomId && 
+    idNum == otherTyped.idNum && 
+    date == otherTyped.date && 
+    fromTime == otherTyped.fromTime && 
+    toTime == otherTyped.toTime && 
     status == otherTyped.status;
-
+    
   }
   @override
-  int get hashCode => Object.hashAll([resId.hashCode, schedId.hashCode, idNum.hashCode, status.hashCode]);
-
+  int get hashCode => Object.hashAll([reservationId.hashCode, roomId.hashCode, idNum.hashCode, date.hashCode, fromTime.hashCode, toTime.hashCode, status.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
-    json['resId'] = nativeToJson<String>(resId);
-    json['schedId'] = nativeToJson<String>(schedId);
+    json['reservationId'] = nativeToJson<String>(reservationId);
+    json['roomId'] = nativeToJson<String>(roomId);
     json['idNum'] = nativeToJson<String>(idNum);
-    json['status'] =
+    json['date'] = nativeToJson<String>(date);
+    json['fromTime'] = nativeToJson<String>(fromTime);
+    json['toTime'] = nativeToJson<String>(toTime);
+    json['status'] = 
     reservationStatusSerializer(status)
     ;
     return json;
   }
 
   ListReservationsReservations({
-    required this.resId,
-    required this.schedId,
+    required this.reservationId,
+    required this.roomId,
     required this.idNum,
+    required this.date,
+    required this.fromTime,
+    required this.toTime,
     required this.status,
   });
 }
@@ -71,7 +86,7 @@ class ListReservationsReservations {
 class ListReservationsData {
   final List<ListReservationsReservations> reservations;
   ListReservationsData.fromJson(dynamic json):
-
+  
   reservations = (json['reservations'] as List<dynamic>)
         .map((e) => ListReservationsReservations.fromJson(e))
         .toList();
@@ -86,11 +101,11 @@ class ListReservationsData {
 
     final ListReservationsData otherTyped = other as ListReservationsData;
     return reservations == otherTyped.reservations;
-
+    
   }
   @override
   int get hashCode => reservations.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -102,3 +117,4 @@ class ListReservationsData {
     required this.reservations,
   });
 }
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'dashboard_screen.dart';
 import 'register_screen.dart';
+import 'admin_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -37,11 +38,14 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text('Welcome, ${user['name']}!')));
 
+      final role = user['role'].toString().toUpperCase();
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) =>
-              DashboardScreen(user: Map<String, dynamic>.from(user)),
+          builder: (context) {
+            return DashboardScreen(user: Map<String, dynamic>.from(user));
+          },
         ),
       );
     } catch (e) {
@@ -69,7 +73,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
       body: Container(
@@ -77,10 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFEEF2F6),
-              Color(0xFFF8FAFC),
-            ],
+            colors: [Color(0xFFEEF2F6), Color(0xFFF8FAFC)],
           ),
         ),
         child: SafeArea(
@@ -220,8 +220,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _login,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  const Color.fromARGB(255, 0, 0, 0),
+                              backgroundColor: const Color.fromARGB(
+                                255,
+                                0,
+                                0,
+                                0,
+                              ),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),

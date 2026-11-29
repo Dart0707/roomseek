@@ -24,7 +24,7 @@ class UpsertUserVariablesBuilder {
 class UpsertUserUserUpsert {
   final String idNum;
   UpsertUserUserUpsert.fromJson(dynamic json):
-
+  
   idNum = nativeFromJson<String>(json['idNum']);
   @override
   bool operator ==(Object other) {
@@ -37,11 +37,11 @@ class UpsertUserUserUpsert {
 
     final UpsertUserUserUpsert otherTyped = other as UpsertUserUserUpsert;
     return idNum == otherTyped.idNum;
-
+    
   }
   @override
   int get hashCode => idNum.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -58,7 +58,7 @@ class UpsertUserUserUpsert {
 class UpsertUserData {
   final UpsertUserUserUpsert user_upsert;
   UpsertUserData.fromJson(dynamic json):
-
+  
   user_upsert = UpsertUserUserUpsert.fromJson(json['user_upsert']);
   @override
   bool operator ==(Object other) {
@@ -71,11 +71,11 @@ class UpsertUserData {
 
     final UpsertUserData otherTyped = other as UpsertUserData;
     return user_upsert == otherTyped.user_upsert;
-
+    
   }
   @override
   int get hashCode => user_upsert.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -96,7 +96,7 @@ class UpsertUserVariables {
   final Role role;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   UpsertUserVariables.fromJson(Map<String, dynamic> json):
-
+  
   idNum = nativeFromJson<String>(json['idNum']),
   name = nativeFromJson<String>(json['name']),
   college = nativeFromJson<String>(json['college']),
@@ -111,22 +111,22 @@ class UpsertUserVariables {
     }
 
     final UpsertUserVariables otherTyped = other as UpsertUserVariables;
-    return idNum == otherTyped.idNum &&
-    name == otherTyped.name &&
-    college == otherTyped.college &&
+    return idNum == otherTyped.idNum && 
+    name == otherTyped.name && 
+    college == otherTyped.college && 
     role == otherTyped.role;
-
+    
   }
   @override
   int get hashCode => Object.hashAll([idNum.hashCode, name.hashCode, college.hashCode, role.hashCode]);
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
     json['idNum'] = nativeToJson<String>(idNum);
     json['name'] = nativeToJson<String>(name);
     json['college'] = nativeToJson<String>(college);
-    json['role'] =
+    json['role'] = 
     role.name
     ;
     return json;

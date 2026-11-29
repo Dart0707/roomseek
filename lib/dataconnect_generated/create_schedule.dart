@@ -1,18 +1,13 @@
 part of 'generated.dart';
 
 class CreateScheduleVariablesBuilder {
-  String room;
-  DateTime date;
-  Timestamp fromTime;
-  Timestamp toTime;
-  Optional<String> _reason = Optional.optional(nativeFromJson, nativeToJson);
+  String roomId;
+  String day;
+  String fromTime;
+  String toTime;
 
-  final FirebaseDataConnect _dataConnect;  CreateScheduleVariablesBuilder reason(String? t) {
-   _reason.value = t;
-   return this;
-  }
-
-  CreateScheduleVariablesBuilder(this._dataConnect, {required  this.room,required  this.date,required  this.fromTime,required  this.toTime,});
+  final FirebaseDataConnect _dataConnect;
+  CreateScheduleVariablesBuilder(this._dataConnect, {required  this.roomId,required  this.day,required  this.fromTime,required  this.toTime,});
   Deserializer<CreateScheduleData> dataDeserializer = (dynamic json)  => CreateScheduleData.fromJson(jsonDecode(json));
   Serializer<CreateScheduleVariables> varsSerializer = (CreateScheduleVariables vars) => jsonEncode(vars.toJson());
   Future<OperationResult<CreateScheduleData, CreateScheduleVariables>> execute() {
@@ -20,7 +15,7 @@ class CreateScheduleVariablesBuilder {
   }
 
   MutationRef<CreateScheduleData, CreateScheduleVariables> ref() {
-    CreateScheduleVariables vars= CreateScheduleVariables(room: room,date: date,fromTime: fromTime,toTime: toTime,reason: _reason,);
+    CreateScheduleVariables vars= CreateScheduleVariables(roomId: roomId,day: day,fromTime: fromTime,toTime: toTime,);
     return _dataConnect.mutation("CreateSchedule", dataDeserializer, varsSerializer, vars);
   }
 }
@@ -29,7 +24,7 @@ class CreateScheduleVariablesBuilder {
 class CreateScheduleScheduleInsert {
   final String schedId;
   CreateScheduleScheduleInsert.fromJson(dynamic json):
-
+  
   schedId = nativeFromJson<String>(json['schedId']);
   @override
   bool operator ==(Object other) {
@@ -42,11 +37,11 @@ class CreateScheduleScheduleInsert {
 
     final CreateScheduleScheduleInsert otherTyped = other as CreateScheduleScheduleInsert;
     return schedId == otherTyped.schedId;
-
+    
   }
   @override
   int get hashCode => schedId.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -63,7 +58,7 @@ class CreateScheduleScheduleInsert {
 class CreateScheduleData {
   final CreateScheduleScheduleInsert schedule_insert;
   CreateScheduleData.fromJson(dynamic json):
-
+  
   schedule_insert = CreateScheduleScheduleInsert.fromJson(json['schedule_insert']);
   @override
   bool operator ==(Object other) {
@@ -76,11 +71,11 @@ class CreateScheduleData {
 
     final CreateScheduleData otherTyped = other as CreateScheduleData;
     return schedule_insert == otherTyped.schedule_insert;
-
+    
   }
   @override
   int get hashCode => schedule_insert.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -95,28 +90,17 @@ class CreateScheduleData {
 
 @immutable
 class CreateScheduleVariables {
-  final String room;
-  final DateTime date;
-  final Timestamp fromTime;
-  final Timestamp toTime;
-  late final Optional<String>reason;
+  final String roomId;
+  final String day;
+  final String fromTime;
+  final String toTime;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   CreateScheduleVariables.fromJson(Map<String, dynamic> json):
-
-  room = nativeFromJson<String>(json['room']),
-  date = nativeFromJson<DateTime>(json['date']),
-  fromTime = Timestamp.fromJson(json['fromTime']),
-  toTime = Timestamp.fromJson(json['toTime']) {
-
-
-
-
-
-
-    reason = Optional.optional(nativeFromJson, nativeToJson);
-    reason.value = json['reason'] == null ? null : nativeFromJson<String>(json['reason']);
-
-  }
+  
+  roomId = nativeFromJson<String>(json['roomId']),
+  day = nativeFromJson<String>(json['day']),
+  fromTime = nativeFromJson<String>(json['fromTime']),
+  toTime = nativeFromJson<String>(json['toTime']);
   @override
   bool operator ==(Object other) {
     if(identical(this, other)) {
@@ -127,34 +111,30 @@ class CreateScheduleVariables {
     }
 
     final CreateScheduleVariables otherTyped = other as CreateScheduleVariables;
-    return room == otherTyped.room &&
-    date == otherTyped.date &&
-    fromTime == otherTyped.fromTime &&
-    toTime == otherTyped.toTime &&
-    reason == otherTyped.reason;
-
+    return roomId == otherTyped.roomId && 
+    day == otherTyped.day && 
+    fromTime == otherTyped.fromTime && 
+    toTime == otherTyped.toTime;
+    
   }
   @override
-  int get hashCode => Object.hashAll([room.hashCode, date.hashCode, fromTime.hashCode, toTime.hashCode, reason.hashCode]);
-
+  int get hashCode => Object.hashAll([roomId.hashCode, day.hashCode, fromTime.hashCode, toTime.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
-    json['room'] = nativeToJson<String>(room);
-    json['date'] = nativeToJson<DateTime>(date);
-    json['fromTime'] = fromTime.toJson();
-    json['toTime'] = toTime.toJson();
-    if(reason.state == OptionalState.set) {
-      json['reason'] = reason.toJson();
-    }
+    json['roomId'] = nativeToJson<String>(roomId);
+    json['day'] = nativeToJson<String>(day);
+    json['fromTime'] = nativeToJson<String>(fromTime);
+    json['toTime'] = nativeToJson<String>(toTime);
     return json;
   }
 
   CreateScheduleVariables({
-    required this.room,
-    required this.date,
+    required this.roomId,
+    required this.day,
     required this.fromTime,
     required this.toTime,
-    required this.reason,
   });
 }
+

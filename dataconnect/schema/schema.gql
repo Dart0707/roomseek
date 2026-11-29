@@ -33,25 +33,28 @@ type Schedule @table(key: "schedId") {
   toTime: String!
 }
 
-type Reservation @table(key: "resId") {
-  resId: String! @default(expr: "uuidV4()")
+type Reservation @table(key: "reservationId") {
+  reservationId: String! @default(expr: "uuidV4()")
 
-  schedule: Schedule!
-    @ref(fields: ["schedId"], references: ["schedId"])
-  schedId: String!
+  roomInfo: Room!
+    @ref(fields: ["roomId"], references: ["roomId"])
+  roomId: String!
 
-  user: User!
+  userInfo: User!
     @ref(fields: ["idNum"], references: ["idNum"])
   idNum: String!
 
-  # New field - specific calendar date
-  reservationDate: Date!
-
-  status: ReservationStatus! @default(value: PENDING)
+  date: String!
+  fromTime: String!
+  toTime: String!
+  reason: String!
+  status: ReservationStatus!
+  createdAt: Timestamp @default(expr: "request.time")
 }
 
 enum ReservationStatus {
   PENDING
   APPROVED
   REJECTED
+  CANCELLED
 }

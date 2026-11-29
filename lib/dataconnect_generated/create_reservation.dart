@@ -1,16 +1,15 @@
 part of 'generated.dart';
 
 class CreateReservationVariablesBuilder {
-  String schedId;
+  String roomId;
   String idNum;
-  Optional<ReservationStatus> _status = Optional.optional((data) => ReservationStatus.values.byName(data), enumSerializer);
+  String date;
+  String fromTime;
+  String toTime;
+  String reason;
 
-  final FirebaseDataConnect _dataConnect;  CreateReservationVariablesBuilder status(ReservationStatus? t) {
-   _status.value = t;
-   return this;
-  }
-
-  CreateReservationVariablesBuilder(this._dataConnect, {required  this.schedId,required  this.idNum,});
+  final FirebaseDataConnect _dataConnect;
+  CreateReservationVariablesBuilder(this._dataConnect, {required  this.roomId,required  this.idNum,required  this.date,required  this.fromTime,required  this.toTime,required  this.reason,});
   Deserializer<CreateReservationData> dataDeserializer = (dynamic json)  => CreateReservationData.fromJson(jsonDecode(json));
   Serializer<CreateReservationVariables> varsSerializer = (CreateReservationVariables vars) => jsonEncode(vars.toJson());
   Future<OperationResult<CreateReservationData, CreateReservationVariables>> execute() {
@@ -18,17 +17,17 @@ class CreateReservationVariablesBuilder {
   }
 
   MutationRef<CreateReservationData, CreateReservationVariables> ref() {
-    CreateReservationVariables vars= CreateReservationVariables(schedId: schedId,idNum: idNum,status: _status,);
+    CreateReservationVariables vars= CreateReservationVariables(roomId: roomId,idNum: idNum,date: date,fromTime: fromTime,toTime: toTime,reason: reason,);
     return _dataConnect.mutation("CreateReservation", dataDeserializer, varsSerializer, vars);
   }
 }
 
 @immutable
 class CreateReservationReservationInsert {
-  final String resId;
+  final String reservationId;
   CreateReservationReservationInsert.fromJson(dynamic json):
-
-  resId = nativeFromJson<String>(json['resId']);
+  
+  reservationId = nativeFromJson<String>(json['reservationId']);
   @override
   bool operator ==(Object other) {
     if(identical(this, other)) {
@@ -39,21 +38,21 @@ class CreateReservationReservationInsert {
     }
 
     final CreateReservationReservationInsert otherTyped = other as CreateReservationReservationInsert;
-    return resId == otherTyped.resId;
-
+    return reservationId == otherTyped.reservationId;
+    
   }
   @override
-  int get hashCode => resId.hashCode;
-
+  int get hashCode => reservationId.hashCode;
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
-    json['resId'] = nativeToJson<String>(resId);
+    json['reservationId'] = nativeToJson<String>(reservationId);
     return json;
   }
 
   CreateReservationReservationInsert({
-    required this.resId,
+    required this.reservationId,
   });
 }
 
@@ -61,7 +60,7 @@ class CreateReservationReservationInsert {
 class CreateReservationData {
   final CreateReservationReservationInsert reservation_insert;
   CreateReservationData.fromJson(dynamic json):
-
+  
   reservation_insert = CreateReservationReservationInsert.fromJson(json['reservation_insert']);
   @override
   bool operator ==(Object other) {
@@ -74,11 +73,11 @@ class CreateReservationData {
 
     final CreateReservationData otherTyped = other as CreateReservationData;
     return reservation_insert == otherTyped.reservation_insert;
-
+    
   }
   @override
   int get hashCode => reservation_insert.hashCode;
-
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -93,22 +92,21 @@ class CreateReservationData {
 
 @immutable
 class CreateReservationVariables {
-  final String schedId;
+  final String roomId;
   final String idNum;
-  late final Optional<ReservationStatus>status;
+  final String date;
+  final String fromTime;
+  final String toTime;
+  final String reason;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   CreateReservationVariables.fromJson(Map<String, dynamic> json):
-
-  schedId = nativeFromJson<String>(json['schedId']),
-  idNum = nativeFromJson<String>(json['idNum']) {
-
-
-
-
-    status = Optional.optional((data) => ReservationStatus.values.byName(data), enumSerializer);
-    status.value = json['status'] == null ? null : ReservationStatus.values.byName(json['status']);
-
-  }
+  
+  roomId = nativeFromJson<String>(json['roomId']),
+  idNum = nativeFromJson<String>(json['idNum']),
+  date = nativeFromJson<String>(json['date']),
+  fromTime = nativeFromJson<String>(json['fromTime']),
+  toTime = nativeFromJson<String>(json['toTime']),
+  reason = nativeFromJson<String>(json['reason']);
   @override
   bool operator ==(Object other) {
     if(identical(this, other)) {
@@ -119,29 +117,36 @@ class CreateReservationVariables {
     }
 
     final CreateReservationVariables otherTyped = other as CreateReservationVariables;
-    return schedId == otherTyped.schedId &&
-    idNum == otherTyped.idNum &&
-    status == otherTyped.status;
-
+    return roomId == otherTyped.roomId && 
+    idNum == otherTyped.idNum && 
+    date == otherTyped.date && 
+    fromTime == otherTyped.fromTime && 
+    toTime == otherTyped.toTime && 
+    reason == otherTyped.reason;
+    
   }
   @override
-  int get hashCode => Object.hashAll([schedId.hashCode, idNum.hashCode, status.hashCode]);
-
+  int get hashCode => Object.hashAll([roomId.hashCode, idNum.hashCode, date.hashCode, fromTime.hashCode, toTime.hashCode, reason.hashCode]);
+  
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
-    json['schedId'] = nativeToJson<String>(schedId);
+    json['roomId'] = nativeToJson<String>(roomId);
     json['idNum'] = nativeToJson<String>(idNum);
-    if(status.state == OptionalState.set) {
-      json['status'] = status.toJson();
-    }
+    json['date'] = nativeToJson<String>(date);
+    json['fromTime'] = nativeToJson<String>(fromTime);
+    json['toTime'] = nativeToJson<String>(toTime);
+    json['reason'] = nativeToJson<String>(reason);
     return json;
   }
 
   CreateReservationVariables({
-    required this.schedId,
+    required this.roomId,
     required this.idNum,
-    required this.status,
+    required this.date,
+    required this.fromTime,
+    required this.toTime,
+    required this.reason,
   });
 }
 

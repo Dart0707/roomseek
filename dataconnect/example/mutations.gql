@@ -21,21 +21,28 @@ mutation CreateSchedule(
 }
 
 
+
 mutation CreateReservation(
-  $schedId: String!
+  $roomId: String!
   $idNum: String!
-  $reservationDate: Date!
-  $status: ReservationStatus
-) @auth(level: PUBLIC, insecureReason: "Reservation creation is public for this prototype and must be restricted to authenticated users before production.") {
+  $date: String!
+  $fromTime: String!
+  $toTime: String!
+  $reason: String!
+) @auth(level: PUBLIC, insecureReason: "Reservation creation is public for this prototype.") {
   reservation_insert(
     data: {
-      schedId: $schedId
+      roomId: $roomId
       idNum: $idNum
-      reservationDate: $reservationDate
-      status: $status
+      date: $date
+      fromTime: $fromTime
+      toTime: $toTime
+      reason: $reason
+      status: PENDING
     }
   )
 }
+
 
 mutation CreateRoom(
   $roomNumber: String!
