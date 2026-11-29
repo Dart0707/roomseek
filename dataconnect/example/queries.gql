@@ -53,6 +53,26 @@ query GetRoomAvailability(
   )
 }
 
+query GetUserReservations(
+  $userId: String!
+) @auth(level: NO_ACCESS) {
+  reservations(where: { idNum: { eq: $userId } }) {
+    reservationId
+    idNum
+    roomId
+    roomInfo {
+      roomNumber
+      building
+      floor
+    }
+    date
+    fromTime
+    toTime
+    reason
+    status
+  }
+}
+
 
 query ListReservations
 @auth(level: PUBLIC, insecureReason: "Reservation listing is intentionally public for this prototype.") {

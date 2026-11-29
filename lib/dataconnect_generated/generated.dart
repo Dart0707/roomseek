@@ -18,6 +18,8 @@ part 'list_schedules.dart';
 
 part 'get_room_availability.dart';
 
+part 'get_user_reservations.dart';
+
 part 'list_reservations.dart';
 
 
@@ -175,6 +177,11 @@ class ExampleConnector {
   
   GetRoomAvailabilityVariablesBuilder getRoomAvailability ({required String fromTime, required String toTime, required String day, }) {
     return GetRoomAvailabilityVariablesBuilder(dataConnect, fromTime: fromTime,toTime: toTime,day: day,);
+  }
+  
+  
+  GetUserReservationsVariablesBuilder getUserReservations ({required String userId, }) {
+    return GetUserReservationsVariablesBuilder(dataConnect, userId: userId,);
   }
   
   

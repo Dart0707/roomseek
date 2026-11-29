@@ -29,6 +29,61 @@ const server = express();
 server.use(cors());
 server.use(express.json());
 
+const getUserReservationsQuery = `
+    query GetUserReservations($userId: String!) @auth(level: NO_ACCESS) {
+        reservations(where: { idNum: { eq: $userId } }) {
+            reservationId
+            idNum
+            roomId
+            roomInfo {
+                roomNumber
+                building
+                floor
+            }
+            date
+            fromTime
+            toTime
+            reason
+            status
+        }
+    }
+`;
+
+function requireAuth(req, res, next) {
+    const authorization = req.get("authorization");
+    const tokenMatch = authorization?.match(/^Bearer\s+(.+)$/i);
+
+    if (!tokenMatch) {
+        return res.status(401).json({ message: "Authentication required." });
+    }
+
+    if (!process.env.JWT_SECRET) {
+        console.error("JWT_SECRET is not configured.");
+        return res.status(500).json({ message: "Authentication is unavailable." });
+    }
+
+    try {
+        const payload = jwt.verify(tokenMatch[1], process.env.JWT_SECRET);
+        if (
+            typeof payload !== "object" ||
+            typeof payload.idNum !== "string" ||
+            !payload.idNum
+        ) {
+            return res.status(401).json({ message: "Invalid authentication token." });
+        }
+
+        req.authenticatedUser = payload;
+        return next();
+    } catch (error) {
+        if (error instanceof jwt.JsonWebTokenError) {
+            return res.status(401).json({ message: "Invalid or expired token." });
+        }
+
+        console.error("Token verification failed:", error);
+        return res.status(500).json({ message: "Authentication failed." });
+    }
+}
+
 // Test endpoint
 server.get("/", (req, res) => {
     res.json({
@@ -1139,6 +1194,25 @@ server.post("/api/reservations", async (req, res) => {
     }
 });
 
+    server.get("/api/dashboard/reservations", requireAuth, async (req, res) => {
+        try {
+            const result = await dc.executeGraphqlRead(getUserReservationsQuery, {
+                variables: {
+                    userId: req.authenticatedUser.idNum
+                }
+            });
+
+            return res.status(200).json({
+                message: "User reservations retrieved successfully.",
+                reservations: result.data?.reservations || []
+            });
+        } catch (error) {
+            console.error("Failed to retrieve user reservations:", error);
+            return res.status(500).json({
+                message: "Failed to retrieve user reservations."
+            });
+        }
+    });
 
 // Start server
 const PORT = process.env.PORT || 5000;

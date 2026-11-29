@@ -33,6 +33,12 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       final user = result['user'];
+      final authToken = result['token'];
+      if (authToken is! String || authToken.isEmpty) {
+        throw Exception(
+          'Login response did not include an authentication token.',
+        );
+      }
 
       ScaffoldMessenger.of(
         context,
@@ -44,7 +50,10 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
         MaterialPageRoute(
           builder: (context) {
-            return DashboardScreen(user: Map<String, dynamic>.from(user));
+            return DashboardScreen(
+              user: Map<String, dynamic>.from(user),
+              authToken: authToken,
+            );
           },
         ),
       );

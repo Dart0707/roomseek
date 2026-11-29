@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/dashboard_service.dart';
 import 'schedule_screen.dart';
 import 'profile_screen.dart';
 import 'admin_screen.dart';
@@ -6,8 +7,13 @@ import 'reservation_requests_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic> user;
+  final String authToken;
 
-  const DashboardScreen({super.key, required this.user});
+  const DashboardScreen({
+    super.key,
+    required this.user,
+    required this.authToken,
+  });
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -16,6 +22,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 1;
   int _adminTab = 0;
+  late Future<List<Map<String, dynamic>>> _reservationsFuture;
 
   bool _navHidden = false;
   bool _isDragging = false;
@@ -25,12 +32,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool get isAdmin => widget.user['role']?.toString().toUpperCase() == 'ADMIN';
 
   @override
+  void initState() {
+    super.initState();
+    _reservationsFuture = DashboardService.getUserReservations(
+      authToken: widget.authToken,
+    );
+  }
+
+  void _retryLoadingReservations() {
+    setState(() {
+      _reservationsFuture = DashboardService.getUserReservations(
+        authToken: widget.authToken,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final barWidth = screenWidth - 48;
 
     final List<Widget> pages = [
-      const Center(child: Text('Home Page')),
+      _buildReservationsPage(),
       ScheduleScreen(user: widget.user),
 
       if (isAdmin) _buildAdminPage(),
@@ -161,6 +184,84 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReservationsPage() {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'My Reservations',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _reservationsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Unable to load your reservations.'),
+                          TextButton(
+                            onPressed: _retryLoadingReservations,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  final reservations = snapshot.data ?? [];
+                  if (reservations.isEmpty) {
+                    return const Center(
+                      child: Text('You have no reservations yet.'),
+                    );
+                  }
+
+                  return ListView.separated(
+                    itemCount: reservations.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final reservation = reservations[index];
+                      final roomInfo = reservation['roomInfo'];
+                      final roomNumber = roomInfo is Map<String, dynamic>
+                          ? roomInfo['roomNumber']?.toString() ??
+                                'Room reservation'
+                          : 'Room reservation';
+
+                      return Card(
+                        child: ListTile(
+                          title: Text(roomNumber),
+                          subtitle: Text(
+                            '${reservation['date']} · '
+                            '${reservation['fromTime']} - '
+                            '${reservation['toTime']}',
+                          ),
+                          trailing: Text(
+                            reservation['status']?.toString() ?? 'UNKNOWN',
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
