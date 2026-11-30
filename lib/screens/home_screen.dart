@@ -5,73 +5,90 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
+import '../services/reservation_service.dart';
 
 class HomeScreen extends StatefulWidget {
-  final int _userId;
-  const HomeScreen({super.key, required this._userId});
+  final Map<String, dynamic> user;
+
+  const HomeScreen({super.key, required this.user});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState(_userId);
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
   // constants for home screen
   final List<BoxShadow> _shadows = [
     BoxShadow(
       blurRadius: 8,
-      color: Color.fromARGB(255,200,200,200),
-      spreadRadius: 0
-    )
+      color: Color.fromARGB(255, 200, 200, 200),
+      spreadRadius: 0,
+    ),
   ];
-  final Color _yellow = Color(0xFFFFC107);
 
-  final int _userId;
-  String _username = "Tiger";
+  final Color _yellow = Color(0xFFFFC107);
   final List<Map<String, dynamic>> _rooms = [];
   final TextEditingController _searchBarTEC = TextEditingController();
+  String _username = "";
+  void getUsername() async {
+    _username = widget.user['name'].toString();
+  }
 
   // pass here the UID once the user has logged in
-  _HomeScreenState(this._userId) {
+  @override
+  void initState() {
+    super.initState();
+    getUsername();
     _fetchRooms();
   }
 
-  // updates the username field (called by the build(context) method)
-  // async-ed for database fetching
-  void getUsername() async {
-    _username = "Tiger";
-  }
-  
   // populates the list map with all reserved rooms of the user regardless of the status
   // IMPORTANT! update the entire method since this only generates test data
   // Sort by (optional?):
-    // 1. Status (Approved -> Pending -> Denied)
-    // 2. Date and time (Prioritize ones closer to current date, then sort by time)
-    // 3. Room Number
-  void _fetchRooms() async {
+  // 1. Status (Approved -> Pending -> Denied)
+  // 2. Date and time (Prioritize ones closer to current date, then sort by time)
+  // 3. Room Number
+  Future<void> _fetchRooms() async {
     await Future.delayed(Duration(seconds: 2));
 
-    for (int i = 1; i <= 16; i++) {
-      int statusrandom = Random().nextInt(3);
-      int randomstart = 7 + Random().nextInt(13); // 7 AM - 7 PM
-      int randomrange = 1 + Random().nextInt(1); // + 1-2 hours
+    final reservations = await ReservationService.getUserReservations(
+      idNum: widget.user['idNum'].toString(),
+    );
+
+    _rooms.clear(); //initialize
+
+    for (final reservation in reservations) {
       _rooms.add({
-        "RoomNumber": 1900 + i,
-        "Status": statusrandom == 0 ? "APPROVED" : statusrandom == 1 ? "PENDING" : "DECLINED",
-        "Date": DateTime(2026, 1 + Random().nextInt(12), 1 + Random().nextInt(28), 10),
-        "Start": DateTime(2026, 11, 26, randomstart),
-        "End": DateTime(2026, 11, 26, randomstart + randomrange),
+        "RoomNumber": reservation['roomInfo']['roomNumber'],
+        "Status": reservation['status'],
+        "Date": DateTime.parse(reservation['date']),
+        "Start": reservation['fromTime'],
+        "End": reservation['toTime'],
       });
     }
 
-    setState(() {});
+    _rooms.sort((a, b) {
+      const priority = {
+        'PENDING': 0,
+        'APPROVED': 1,
+        'REJECTED': 2,
+        'CANCELLED': 3,
+      };
+
+      final priorityA = priority[a['Status']] ?? 4;
+      final priorityB = priority[b['Status']] ?? 4;
+
+      return priorityA.compareTo(priorityB);
+    });
+
+    if (mounted) {
+      setState(() {});
+    }
   }
-  
+
   // complete the method on how to filter the view by room number
   void filter() {
-    setState(() {
-      
-    });
+    setState(() {});
   }
 
   // generates the status widget. please edit the case values when necessary to match
@@ -87,10 +104,11 @@ class _HomeScreenState extends State<HomeScreen> {
         bg = Color(0xFFF8F7E6);
         fg = Color(0xFFFFC107);
         break;
-      case "DECLINED":
+      case "REJECTED":
         bg = Color(0xFFFFE3E3);
-        fg = Color(0xFFE20000); 
-      default: return Container(); // return nothing if invalid status
+        fg = Color(0xFFE20000);
+      default:
+        return Container(); // return nothing if invalid status
     }
 
     return Container(
@@ -98,14 +116,11 @@ class _HomeScreenState extends State<HomeScreen> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(50),
-        color: bg
+        color: bg,
       ),
       child: Text(
-        status, 
-        style: TextStyle(
-          color: fg,
-          fontWeight: FontWeight.w700
-        ),
+        status,
+        style: TextStyle(color: fg, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -120,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: _shadows
+          boxShadow: _shadows,
         ),
         child: Row(
           children: [
@@ -132,15 +147,12 @@ class _HomeScreenState extends State<HomeScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Color(0xFFFFF7E1),
-                borderRadius: BorderRadius.circular(8)
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 _rooms[index]["RoomNumber"].toString(),
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 26
-                ),
-              )
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 26),
+              ),
             ),
 
             // details
@@ -156,91 +168,103 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // second row: texts
                   Row(
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            "DATE",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color.fromARGB(255, 175, 175, 175)
-                            ),
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Text(
+                          "DATE",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color.fromARGB(255, 175, 175, 175),
                           ),
                         ),
-                        Expanded(
-                          flex: 4,
-                          child: Text(
-                            "START",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color.fromARGB(255, 175, 175, 175)
-                            ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: Text(
+                          "START",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color.fromARGB(255, 175, 175, 175),
                           ),
                         ),
-                        Expanded(
-                          flex: 4,
-                          child: Text(
-                            "END",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color.fromARGB(255, 175, 175, 175)
-                            ),
-                          )
-                        )
-                      ],
-                    ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: Text(
+                          "END",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color.fromARGB(255, 175, 175, 175),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
 
                   // third row: details
-                  Row(children: [
-                    Expanded(
-                      flex: 3,
-                      child: Row(children: [
-                        Icon(Icons.calendar_today_outlined, size: 12, color: _yellow,),
-                        Text(
-                          DateFormat("MM/dd").format(_rooms[index]["Date"]),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        )
-                      ],),
-                    ),
-                    Expanded(
-                      flex: 4,
-                      child: Row(children: [
-                        Icon(Icons.schedule, size: 12, color: _yellow,),
-                        Text(
-                          DateFormat("h:00 a").format(_rooms[index]["Start"]),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        )
-                      ],),
-                    ),
-                    Expanded(
-                      flex: 4,
-                      child: Row(children: [
-                        Icon(Icons.schedule, size: 12, color: _yellow,),
-                        Text(
-                          DateFormat("h:00 a").format(_rooms[index]["End"]),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        )
-                      ],),
-                    )
-                  ],)
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 12,
+                              color: _yellow,
+                            ),
+                            Text(
+                              DateFormat("MM/dd").format(_rooms[index]["Date"]),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: Row(
+                          children: [
+                            Icon(Icons.schedule, size: 12, color: _yellow),
+                            Text(
+                              _rooms[index]["Start"].toString(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: Row(
+                          children: [
+                            Icon(Icons.schedule, size: 12, color: _yellow),
+                            Text(
+                              _rooms[index]["End"].toString(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            )
+            ),
           ],
         ),
-      )
+      ),
     );
   }
 
@@ -286,12 +310,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // search bar
               Container(
-                decoration: BoxDecoration(
-                  boxShadow: _shadows,
-                ),
+                decoration: BoxDecoration(boxShadow: _shadows),
                 child: TextSelectionTheme(
                   data: TextSelectionThemeData(
-                    selectionColor: Color.fromARGB(255, 200, 200, 200)
+                    selectionColor: Color.fromARGB(255, 200, 200, 200),
                   ),
                   child: TextField(
                     decoration: InputDecoration(
@@ -303,19 +325,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none
+                        borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: Color.fromARGB(255, 175, 175, 175))
+                        borderSide: BorderSide(
+                          color: Color.fromARGB(255, 175, 175, 175),
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                        horizontal: 16,
+                      ),
                     ),
                     cursorColor: Colors.black,
                     keyboardType: TextInputType.number,
                     onChanged: (value) => filter(),
-                  )
-                )
+                  ),
+                ),
               ),
 
               SizedBox(height: 15),
@@ -323,19 +350,22 @@ class _HomeScreenState extends State<HomeScreen> {
               // "Your Reserved Rooms"
               Text(
                 "Your Reserved Rooms",
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
 
               SizedBox(height: 15),
 
-              Expanded(child: ListView.builder(
-                itemCount: _rooms.length,
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                itemBuilder: (context, index) => _createRoom(index)
-              ),)
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _fetchRooms,
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: _rooms.length,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    itemBuilder: (context, index) => _createRoom(index),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

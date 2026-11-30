@@ -3,6 +3,7 @@ import 'schedule_screen.dart';
 import 'profile_screen.dart';
 import 'admin_screen.dart';
 import 'reservation_requests_screen.dart';
+import 'home_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -30,12 +31,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final barWidth = screenWidth - 48;
 
     final List<Widget> pages = [
-      const Center(child: Text('Home Page')),
-      ScheduleScreen(user: widget.user),
-
-      if (isAdmin) _buildAdminPage(),
-
-      ProfileScreen(user: widget.user),
+      HomeScreen(user: widget.user),
+      ScheduleScreen(user: widget.user), // List of Schedules Page
+      if (isAdmin) _buildAdminPage(), // If admin include the Admin Page
+      ProfileScreen(user: widget.user), // Profile Page
     ];
 
     final List<IconData> icons = [

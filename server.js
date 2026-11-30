@@ -40,15 +40,15 @@ server.get("/", (req, res) => {
 server.get("/api/users", async (req, res) => {
     try {
         const result = await dc.executeGraphqlRead(`
-      query {
-        users {
-          idNum
-          name
-          college
-          role
+        query {
+            users {
+            idNum
+            name
+            college
+            role
+            }
         }
-      }
-    `);
+        `);
 
         res.json(result.data);
 
@@ -65,15 +65,15 @@ server.get("/api/users", async (req, res) => {
 server.get("/api/rooms", async (req, res) => {
     try {
         const result = await dc.executeGraphqlRead(`
-            query {
-                rooms {
-                    roomId
-                    roomNumber
-                    building
-                    floor
+                query {
+                    rooms {
+                        roomId
+                        roomNumber
+                        building
+                        floor
+                    }
                 }
-            }
-        `);
+            `);
 
         res.json(result.data);
 
@@ -100,14 +100,14 @@ server.post("/api/rooms", async (req, res) => {
 
         // Check if room already exists
         const existingRoom = await dc.executeGraphqlRead(`
-            query FindRoom($roomNumber: String!) {
-                rooms(where: {
-                    roomNumber: { eq: $roomNumber }
-                }) {
-                    roomId
+                query FindRoom($roomNumber: String!) {
+                    rooms(where: {
+                        roomNumber: { eq: $roomNumber }
+                    }) {
+                        roomId
+                    }
                 }
-            }
-        `, {
+            `, {
             variables: { roomNumber }
         });
 
@@ -118,18 +118,18 @@ server.post("/api/rooms", async (req, res) => {
         }
 
         const mutation = `
-            mutation CreateRoom(
-                $roomNumber: String!
-                $building: String!
-                $floor: Int!
-            ) {
-                room_insert(data: {
-                    roomNumber: $roomNumber
-                    building: $building
-                    floor: $floor
-                })
-            }
-        `;
+                mutation CreateRoom(
+                    $roomNumber: String!
+                    $building: String!
+                    $floor: Int!
+                ) {
+                    room_insert(data: {
+                        roomNumber: $roomNumber
+                        building: $building
+                        floor: $floor
+                    })
+                }
+            `;
 
         await dc.executeGraphql(mutation, {
             variables: {
@@ -248,42 +248,42 @@ server.get("/api/rooms/availability", async (req, res) => {
 
         // Retrieve rooms
         const roomsResult = await dc.executeGraphqlRead(`
-            query {
-                rooms {
-                    roomId
-                    roomNumber
-                    building
-                    floor
+                query {
+                    rooms {
+                        roomId
+                        roomNumber
+                        building
+                        floor
+                    }
                 }
-            }
-        `);
+            `);
 
         // Retrieve regular room schedules
         const schedulesResult = await dc.executeGraphqlRead(`
-            query {
-                schedules {
-                    schedId
-                    roomId
-                    day
-                    fromTime
-                    toTime
+                query {
+                    schedules {
+                        schedId
+                        roomId
+                        day
+                        fromTime
+                        toTime
+                    }
                 }
-            }
-        `);
+            `);
 
         // Retrieve existing reservations
         const reservationsResult = await dc.executeGraphqlRead(`
-            query {
-                reservations {
-                    reservationId
-                    roomId
-                    date
-                    fromTime
-                    toTime
-                    status
+                query {
+                    reservations {
+                        reservationId
+                        roomId
+                        date
+                        fromTime
+                        toTime
+                        status
+                    }
                 }
-            }
-        `);
+            `);
 
         const rooms = roomsResult.data?.rooms || [];
         const schedules = schedulesResult.data?.schedules || [];
@@ -370,10 +370,10 @@ server.delete("/api/schedules/:schedId", async (req, res) => {
         const { schedId } = req.params;
 
         const mutation = `
-            mutation DeleteSchedule($schedId: String!) {
-                schedule_delete(key: { schedId: $schedId })
-            }
-        `;
+                mutation DeleteSchedule($schedId: String!) {
+                    schedule_delete(key: { schedId: $schedId })
+                }
+            `;
 
         await dc.executeGraphql(mutation, {
             variables: { schedId }
@@ -398,21 +398,21 @@ server.delete("/api/schedules/:schedId", async (req, res) => {
 server.get("/api/schedules", async (req, res) => {
     try {
         const result = await dc.executeGraphqlRead(`
-            query {
-                schedules {
-                    schedId
-                    roomId
-                    roomInfo {
-                        roomNumber
-                        building
-                        floor
+                query {
+                    schedules {
+                        schedId
+                        roomId
+                        roomInfo {
+                            roomNumber
+                            building
+                            floor
+                        }
+                        day
+                        fromTime
+                        toTime
                     }
-                    day
-                    fromTime
-                    toTime
                 }
-            }
-        `);
+            `);
 
         res.json(result.data);
 
@@ -438,17 +438,17 @@ server.post("/api/schedules", async (req, res) => {
 
         // Verify that the room exists
         const roomResult = await dc.executeGraphqlRead(`
-            query FindRoom($roomId: String!) {
-                rooms(where: {
-                    roomId: { eq: $roomId }
-                }) {
-                    roomId
-                    roomNumber
-                    building
-                    floor
+                query FindRoom($roomId: String!) {
+                    rooms(where: {
+                        roomId: { eq: $roomId }
+                    }) {
+                        roomId
+                        roomNumber
+                        building
+                        floor
+                    }
                 }
-            }
-        `, {
+            `, {
             variables: { roomId }
         });
 
@@ -461,20 +461,20 @@ server.post("/api/schedules", async (req, res) => {
         }
 
         const mutation = `
-            mutation CreateSchedule(
-                $roomId: String!
-                $day: String!
-                $fromTime: String!
-                $toTime: String!
-            ) {
-                schedule_insert(data: {
-                    roomId: $roomId
-                    day: $day
-                    fromTime: $fromTime
-                    toTime: $toTime
-                })
-            }
-        `;
+                mutation CreateSchedule(
+                    $roomId: String!
+                    $day: String!
+                    $fromTime: String!
+                    $toTime: String!
+                ) {
+                    schedule_insert(data: {
+                        roomId: $roomId
+                        day: $day
+                        fromTime: $fromTime
+                        toTime: $toTime
+                    })
+                }
+            `;
 
         await dc.executeGraphql(mutation, {
             variables: {
@@ -511,24 +511,24 @@ server.put("/api/schedules/:schedId", async (req, res) => {
         const { roomId, day, fromTime, toTime } = req.body;
 
         const mutation = `
-      mutation UpdateSchedule(
-        $schedId: String!,
-        $roomId: String!,
-        $day: String!,
-        $fromTime: String!,
-        $toTime: String!
-      ) {
-        schedule_update(
-          key: { schedId: $schedId },
-          data: {
-            roomId: $roomId,
-            day: $day,
-            fromTime: $fromTime,
-            toTime: $toTime
-          }
-        )
-      }
-    `;
+        mutation UpdateSchedule(
+            $schedId: String!,
+            $roomId: String!,
+            $day: String!,
+            $fromTime: String!,
+            $toTime: String!
+        ) {
+            schedule_update(
+            key: { schedId: $schedId },
+            data: {
+                roomId: $roomId,
+                day: $day,
+                fromTime: $fromTime,
+                toTime: $toTime
+            }
+            )
+        }
+        `;
 
         await dc.executeGraphql(mutation, {
             variables: { schedId, roomId, day, fromTime, toTime }
@@ -566,23 +566,23 @@ server.post("/api/register", async (req, res) => {
 
         // Create user in Firebase Data Connect
         const mutation = `
-      mutation RegisterUser(
-        $idNum: String!,
-        $name: String!,
-        $college: String!,
-        $email: String!,
-        $passwordHash: String!
-      ) {
-        user_insert(data: {
-          idNum: $idNum,
-          name: $name,
-          college: $college,
-          email: $email,
-          passwordHash: $passwordHash,
-          role: STUDENT
-        })
-      }
-    `;
+        mutation RegisterUser(
+            $idNum: String!,
+            $name: String!,
+            $college: String!,
+            $email: String!,
+            $passwordHash: String!
+        ) {
+            user_insert(data: {
+            idNum: $idNum,
+            name: $name,
+            college: $college,
+            email: $email,
+            passwordHash: $passwordHash,
+            role: STUDENT
+            })
+        }
+        `;
 
         await dc.executeGraphql(mutation, {
             variables: {
@@ -647,17 +647,17 @@ server.post("/api/login", async (req, res) => {
 
         // Find user by email
         const query = `
-      query FindUserByEmail($email: String!) {
-        users(where: { email: { eq: $email } }) {
-          idNum
-          name
-          college
-          email
-          passwordHash
-          role
+        query FindUserByEmail($email: String!) {
+            users(where: { email: { eq: $email } }) {
+            idNum
+            name
+            college
+            email
+            passwordHash
+            role
+            }
         }
-      }
-    `;
+        `;
 
         const result = await dc.executeGraphqlRead(query, {
             variables: {
@@ -720,16 +720,23 @@ server.post("/api/login", async (req, res) => {
     }
 });
 
-// Get all reservations (temporary inspection endpoint)
 
-// Get all reservations
-
- // Get all reservations with requestor and room details
-server.get("/api/reservations", async (req, res) => {
+// Get all reservations belonging to a specific user
+server.get("/api/reservations/user/:idNum", async (req, res) => {
     try {
+        const { idNum } = req.params;
+
+        if (!idNum || !idNum.trim()) {
+            return res.status(400).json({
+                message: "Student ID is required."
+            });
+        }
+
         const result = await dc.executeGraphqlRead(`
-            query {
-                reservations {
+            query GetUserReservations($idNum: String!) {
+                reservations(where: {
+                    idNum: { eq: $idNum }
+                }) {
                     reservationId
 
                     roomId
@@ -740,12 +747,6 @@ server.get("/api/reservations", async (req, res) => {
                     }
 
                     idNum
-                    userInfo {
-                        name
-                        email
-                        college
-                    }
-
                     date
                     fromTime
                     toTime
@@ -754,7 +755,56 @@ server.get("/api/reservations", async (req, res) => {
                     createdAt
                 }
             }
-        `);
+        `, {
+            variables: { idNum: idNum.trim() }
+        });
+
+        res.json({
+            reservations: result.data?.reservations || []
+        });
+
+    } catch (error) {
+        console.error("User reservation retrieval failed:", error);
+
+        res.status(500).json({
+            message: "Failed to retrieve your reservations."
+        });
+    }
+});
+
+
+
+// Get all reservations with requestor and room details
+server.get("/api/reservations", async (req, res) => {
+    try {
+        const result = await dc.executeGraphqlRead(`
+                query {
+                    reservations {
+                        reservationId
+
+                        roomId
+                        roomInfo {
+                            roomNumber
+                            building
+                            floor
+                        }
+
+                        idNum
+                        userInfo {
+                            name
+                            email
+                            college
+                        }
+
+                        date
+                        fromTime
+                        toTime
+                        reason
+                        status
+                        createdAt
+                    }
+                }
+            `);
 
         res.json(result.data);
 
@@ -788,15 +838,15 @@ server.put("/api/reservations/:reservationId/status", async (req, res) => {
 
         // Check if reservation exists
         const existingResult = await dc.executeGraphqlRead(`
-            query FindReservation($reservationId: String!) {
-                reservations(where: {
-                    reservationId: { eq: $reservationId }
-                }) {
-                    reservationId
-                    status
+                query FindReservation($reservationId: String!) {
+                    reservations(where: {
+                        reservationId: { eq: $reservationId }
+                    }) {
+                        reservationId
+                        status
+                    }
                 }
-            }
-        `, {
+            `, {
             variables: { reservationId }
         });
 
@@ -817,16 +867,16 @@ server.put("/api/reservations/:reservationId/status", async (req, res) => {
 
         // Update reservation status
         const mutation = `
-            mutation UpdateReservationStatus(
-                $reservationId: String!
-                $status: ReservationStatus!
-            ) {
-                reservation_update(
-                    key: { reservationId: $reservationId }
-                    data: { status: $status }
-                )
-            }
-        `;
+                mutation UpdateReservationStatus(
+                    $reservationId: String!
+                    $status: ReservationStatus!
+                ) {
+                    reservation_update(
+                        key: { reservationId: $reservationId }
+                        data: { status: $status }
+                    )
+                }
+            `;
 
         await dc.executeGraphql(mutation, {
             variables: {
@@ -951,16 +1001,16 @@ server.post("/api/reservations", async (req, res) => {
 
         // Check if room exists
         const roomResult = await dc.executeGraphqlRead(`
-            query FindRoom($roomId: String!) {
-                rooms(where: {
-                    roomId: { eq: $roomId }
-                }) {
-                    roomId
-                    roomNumber
-                    building
+                query FindRoom($roomId: String!) {
+                    rooms(where: {
+                        roomId: { eq: $roomId }
+                    }) {
+                        roomId
+                        roomNumber
+                        building
+                    }
                 }
-            }
-        `, {
+            `, {
             variables: { roomId }
         });
 
@@ -972,14 +1022,14 @@ server.post("/api/reservations", async (req, res) => {
 
         // Check if student exists
         const userResult = await dc.executeGraphqlRead(`
-            query FindUser($idNum: String!) {
-                users(where: {
-                    idNum: { eq: $idNum }
-                }) {
-                    idNum
+                query FindUser($idNum: String!) {
+                    users(where: {
+                        idNum: { eq: $idNum }
+                    }) {
+                        idNum
+                    }
                 }
-            }
-        `, {
+            `, {
             variables: { idNum }
         });
 
@@ -996,15 +1046,15 @@ server.post("/api/reservations", async (req, res) => {
 
         // Retrieve room schedules
         const schedulesResult = await dc.executeGraphqlRead(`
-            query {
-                schedules {
-                    roomId
-                    day
-                    fromTime
-                    toTime
+                query {
+                    schedules {
+                        roomId
+                        day
+                        fromTime
+                        toTime
+                    }
                 }
-            }
-        `);
+            `);
 
         const schedules = schedulesResult.data?.schedules || [];
 
@@ -1036,17 +1086,17 @@ server.post("/api/reservations", async (req, res) => {
 
         // Retrieve existing reservations
         const reservationsResult = await dc.executeGraphqlRead(`
-            query {
-                reservations {
-                    reservationId
-                    roomId
-                    date
-                    fromTime
-                    toTime
-                    status
+                query {
+                    reservations {
+                        reservationId
+                        roomId
+                        date
+                        fromTime
+                        toTime
+                        status
+                    }
                 }
-            }
-        `);
+            `);
 
         const reservations = reservationsResult.data?.reservations || [];
 
@@ -1082,28 +1132,28 @@ server.post("/api/reservations", async (req, res) => {
             });
         }
 
-        
+
         // Create reservation with PENDING status
         const mutation = `
-            mutation CreateReservation(
-                $roomId: String!
-                $idNum: String!
-                $date: String!
-                $fromTime: String!
-                $toTime: String!
-                $reason: String!
-            ) {
-                reservation_insert(data: {
-                    roomId: $roomId
-                    idNum: $idNum
-                    date: $date
-                    fromTime: $fromTime
-                    toTime: $toTime
-                    reason: $reason
-                    status: PENDING
-                })
-            }
-        `;
+                mutation CreateReservation(
+                    $roomId: String!
+                    $idNum: String!
+                    $date: String!
+                    $fromTime: String!
+                    $toTime: String!
+                    $reason: String!
+                ) {
+                    reservation_insert(data: {
+                        roomId: $roomId
+                        idNum: $idNum
+                        date: $date
+                        fromTime: $fromTime
+                        toTime: $toTime
+                        reason: $reason
+                        status: PENDING
+                    })
+                }
+            `;
 
         await dc.executeGraphql(mutation, {
             variables: {

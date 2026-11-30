@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 class ReservationService {
   static const String baseUrl = 'http://localhost:5000/api';
 
+  // Create a reservation request
   static Future<Map<String, dynamic>> createReservation({
     required String roomId,
     required String idNum,
@@ -36,6 +37,29 @@ class ReservationService {
 
     throw Exception(
       data['message'] ?? 'Failed to submit reservation.',
+    );
+  }
+
+  // Get all reservations for a user
+  static Future<List<Map<String, dynamic>>> getUserReservations({
+    required String idNum,
+  }) async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/reservations/user/${Uri.encodeComponent(idNum)}'),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      final reservations = data['reservations'] as List<dynamic>? ?? [];
+
+      return reservations
+          .map((reservation) => Map<String, dynamic>.from(reservation))
+          .toList();
+    }
+
+    throw Exception(
+      data['message'] ?? 'Failed to load your reservations.',
     );
   }
 }
