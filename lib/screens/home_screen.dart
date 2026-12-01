@@ -25,20 +25,17 @@ class _HomeScreenState extends State<HomeScreen> {
       spreadRadius: 0,
     ),
   ];
-
   final Color _yellow = Color(0xFFFFC107);
+
   final List<Map<String, dynamic>> _rooms = [];
   final TextEditingController _searchBarTEC = TextEditingController();
   String _username = "";
-  void getUsername() async {
-    _username = widget.user['name'].toString();
-  }
 
   // pass here the UID once the user has logged in
   @override
   void initState() {
     super.initState();
-    getUsername();
+    _username = widget.user['name'].toString();
     _fetchRooms();
   }
 
@@ -107,6 +104,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case "REJECTED":
         bg = Color(0xFFFFE3E3);
         fg = Color(0xFFE20000);
+      case "CANCELLED":
+        bg = Color.fromARGB(255, 239, 239, 239);
+        fg = Color.fromARGB(255, 141, 141, 141);
       default:
         return Container(); // return nothing if invalid status
     }
@@ -265,6 +265,167 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // details page
+  void _showRoom() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        snap: true,
+        initialChildSize: 0.6,
+        minChildSize: 0.5,
+        maxChildSize: 0.92,
+        builder: (context, scrollController) => Container(
+          padding: EdgeInsets.all(20),
+          alignment: Alignment.topCenter,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20))
+          ),
+          child: Column(spacing: 10, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // drag bar
+            Center(
+              child: Container(
+                width: 44,
+                height: 5,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade400,
+                  borderRadius: BorderRadius.circular(100),
+                ),
+              ),
+            ),
+
+            // header
+            Row(spacing: 20, children: [
+              Text(
+                "Room 2007",
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 30),
+              ),
+              _status("PENDING")
+            ],),
+
+            // short details
+            Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              // date
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  "Date",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20
+                  ),
+                ),
+                Row(spacing: 5, children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 16,
+                    color: _yellow,
+                  ),
+                  Text(
+                    "11/26/2026",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      color: Color.fromARGB(255, 150, 150, 150)
+                    ),
+                  ),
+                ],)
+              ],),
+
+              // start time
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  "Start Time",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20
+                  ),
+                ),
+                Row(spacing: 5, children: [
+                  Icon(
+                    Icons.schedule,
+                    size: 16,
+                    color: _yellow,
+                  ),
+                  Text(
+                    "9:00 AM",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      color: Color.fromARGB(255, 150, 150, 150)
+                    ),
+                  ),
+                ],)
+              ],),
+
+              // end time
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  "End Time",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20
+                  ),
+                ),
+                Row(spacing: 5, children: [
+                  Icon(
+                    Icons.schedule,
+                    size: 16,
+                    color: _yellow,
+                  ),
+                  Text(
+                    "10:00 AM",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      color: Color.fromARGB(255, 150, 150, 150)
+                    ),
+                  ),
+                ],)
+              ],),
+            ],),
+
+            // reason
+            Expanded(child: 
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                "Reason",
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20
+                ),
+              ),
+              Expanded(child: Text(
+                "Lorem Ipsum Sit Dolor Amet",
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                  color: Color.fromARGB(255, 150, 150, 150)
+                ),
+              ),)
+            ],),
+            ),
+
+            //SizedBox(height: ),
+
+            Row(children: [Expanded(child: ElevatedButton(
+              child: Text(
+                "CANCEL",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: Color.fromARGB(255, 150, 150, 150)
+                ),
+              ),
+              onPressed: () => ()
+            ))],)
+          ],),
+        )
+      )
     );
   }
 
