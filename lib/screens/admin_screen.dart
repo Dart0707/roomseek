@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../services/admin_service.dart';
 import '../services/schedule_service.dart';
 
@@ -51,9 +52,11 @@ class _AdminScreenState extends State<AdminScreen> {
                     child: ElevatedButton.icon(
                       onPressed: () => _showAddScheduleSheet(),
                       icon: const Icon(Icons.add, size: 16),
-                      label: const Text(
+                      label: Text(
                         'ADD VACANT ROOM SCHEDULE',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       style: _buttonStyle(),
                     ),
@@ -75,16 +78,22 @@ class _AdminScreenState extends State<AdminScreen> {
                   }
 
                   if (snapshot.hasError) {
-                    return Text('Error loading schedules: ${snapshot.error}');
+                    return Text(
+                      'Error loading schedules: ${snapshot.error}',
+                      style: GoogleFonts.plusJakartaSans(),
+                    );
                   }
 
                   final data = snapshot.data ?? [];
 
                   if (data.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Padding(
-                        padding: EdgeInsets.all(30),
-                        child: Text('No room schedules available.'),
+                        padding: const EdgeInsets.all(30),
+                        child: Text(
+                          'No room schedules available.',
+                          style: GoogleFonts.plusJakartaSans(),
+                        ),
                       ),
                     );
                   }
@@ -94,7 +103,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     children: [
                       Text(
                         '${data.length} Schedules',
-                        style: const TextStyle(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
@@ -132,7 +141,10 @@ class _AdminScreenState extends State<AdminScreen> {
             const Color(0xFFFEF8E6),
             Text(
               '${room['roomNumber'] ?? 'N/A'}',
-              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -196,21 +208,25 @@ class _AdminScreenState extends State<AdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Schedule?'),
+        title: Text(
+          'Delete Schedule?',
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
+        ),
         content: Text(
           'Are you sure you want to delete the schedule for '
           '${schedule['roomInfo']?['roomNumber'] ?? 'this room'} '
           'on ${schedule['day']}?',
+          style: GoogleFonts.plusJakartaSans(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: GoogleFonts.plusJakartaSans()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text('Delete', style: GoogleFonts.plusJakartaSans()),
           ),
         ],
       ),
@@ -316,7 +332,10 @@ class _AdminScreenState extends State<AdminScreen> {
           Widget field(String label, Widget child) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                label,
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
               child,
             ],
@@ -331,7 +350,10 @@ class _AdminScreenState extends State<AdminScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(time == null ? 'Select time' : formatTime(time)),
+                        Text(
+                          time == null ? 'Select time' : formatTime(time),
+                          style: GoogleFonts.plusJakartaSans(),
+                        ),
                         const Icon(Icons.access_time, size: 18),
                       ],
                     ),
@@ -371,7 +393,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     schedule == null
                         ? 'Add Room Schedule'
                         : 'Edit Room Schedule',
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                     ),
@@ -386,12 +408,18 @@ class _AdminScreenState extends State<AdminScreen> {
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                       ),
-                      hint: const Text('Select room'),
+                      hint: Text(
+                        'Select room',
+                        style: GoogleFonts.plusJakartaSans(),
+                      ),
                       items: rooms
                           .map(
                             (r) => DropdownMenuItem<String>(
                               value: r['roomId'].toString(),
-                              child: Text(r['roomNumber'].toString()),
+                              child: Text(
+                                r['roomNumber'].toString(),
+                                style: GoogleFonts.plusJakartaSans(),
+                              ),
                             ),
                           )
                           .toList(),
@@ -408,10 +436,19 @@ class _AdminScreenState extends State<AdminScreen> {
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                       ),
-                      hint: const Text('Select day'),
+                      hint: Text(
+                        'Select day',
+                        style: GoogleFonts.plusJakartaSans(),
+                      ),
                       items: days
                           .map(
-                            (d) => DropdownMenuItem(value: d, child: Text(d)),
+                            (d) => DropdownMenuItem(
+                              value: d,
+                              child: Text(
+                                d,
+                                style: GoogleFonts.plusJakartaSans(),
+                              ),
+                            ),
                           )
                           .toList(),
                       onChanged: (v) => setSheetState(() => day = v),
@@ -496,7 +533,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           ? const CircularProgressIndicator(color: Colors.white)
                           : Text(
                               schedule == null ? '+ ADD ROOM' : 'SAVE CHANGES',
-                              style: const TextStyle(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -513,9 +550,9 @@ class _AdminScreenState extends State<AdminScreen> {
 
   // SNACKBAR
   void _message(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message, style: GoogleFonts.plusJakartaSans())),
+    );
   }
 
   // REUSABLE CONTAINER
@@ -536,10 +573,10 @@ class _AdminScreenState extends State<AdminScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF9CA3AF),
+            color: const Color(0xFF9CA3AF),
           ),
         ),
         const SizedBox(height: 4),
@@ -551,7 +588,7 @@ class _AdminScreenState extends State<AdminScreen> {
               child: Text(
                 val,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
                 ),

@@ -4,6 +4,7 @@ import 'profile_screen.dart';
 import 'admin_screen.dart';
 import 'reservation_requests_screen.dart';
 import 'home_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -40,16 +41,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<IconData> icons = [
       Icons.home_outlined,
       Icons.calendar_today_outlined,
-
       if (isAdmin) Icons.admin_panel_settings_outlined,
-
       Icons.person_outline,
     ];
+
+    final double targetAlignmentX = icons.length > 1
+        ? -1.0 + (_selectedIndex / (icons.length - 1)) * 2.0
+        : 0.0;
 
     return Scaffold(
       extendBody: true,
       body: IndexedStack(index: _selectedIndex, children: pages),
-
       bottomNavigationBar: SizedBox(
         height: 80,
         child: Stack(
@@ -90,8 +92,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   });
                 },
                 child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1C1C1E),
+                    color: const Color.fromARGB(255, 13, 13, 19),
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
@@ -101,13 +104,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(
-                      icons.length,
-                      (index) =>
-                          _buildNavItem(icon: icons[index], index: index),
-                    ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // SLIDING GOLD PLATE
+                      AnimatedAlign(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment(targetAlignmentX, 0.0),
+                        child: Container(
+                          width: (barWidth - 20) / icons.length,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFB48A18),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                        ),
+                      ),
+
+                      // ICON BUTTONS
+                      Row(
+                        children: List.generate(
+                          icons.length,
+                          (index) =>
+                              _buildNavItem(icon: icons[index], index: index),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -168,46 +191,87 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // ADMIN PAGE WITH ROOMS AND REQUESTS PILLS
   Widget _buildAdminPage() {
-    return Column(
-      children: [
-        SafeArea(
+  return Column(
+    children: [
+      // HEADER
+      Container(
+        decoration: BoxDecoration(
+          color: const Color.fromARGB(255, 13, 13, 19),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Admin Dashboard',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                Text(
+                  'RoomSeek',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1.0,
+                    color: Colors.white,
+                  ),
                 ),
-
-                const SizedBox(height: 20),
-
-                Row(
-                  children: [
-                    Expanded(child: _adminPill('ROOMS', 0)),
-                    const SizedBox(width: 24),
-                    Expanded(child: _adminPill('REQUESTS', 1)),
-                  ],
+                const Icon(
+                  Icons.meeting_room_rounded,
+                  size: 30,
+                  color: Color.fromRGBO(255, 193, 7, 1),
                 ),
               ],
             ),
           ),
         ),
+      ),
 
-        Expanded(
-          child: IndexedStack(
-            index: _adminTab,
-            children: [
-              const AdminScreen(),
-              ReservationRequestsScreen(isActive: _adminTab == 1),
-            ],
-          ),
+      // SUBHEADER + TAB PILLS
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Admin Dashboard',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                color: const Color(0xFF111827),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: _adminPill('ROOMS', 0)),
+                const SizedBox(width: 24),
+                Expanded(child: _adminPill('REQUESTS', 1)),
+              ],
+            ),
+          ],
         ),
-      ],
-    );
-  }
+      ),
+
+      // TAB CONTENT
+      Expanded(
+        child: IndexedStack(
+          index: _adminTab,
+          children: [
+            const AdminScreen(),
+            ReservationRequestsScreen(isActive: _adminTab == 1),
+          ],
+        ),
+      ),
+    ],
+  );
+}
 
   Widget _adminPill(String label, int index) {
     final isSelected = _adminTab == index;
@@ -242,24 +306,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildNavItem({required IconData icon, required int index}) {
     final isSelected = _selectedIndex == index;
 
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedIndex = index;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: isSelected ? 105 : 54,
-        height: 44,
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFB48A18) : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: Icon(
-          icon,
-          size: 22,
-          color: isSelected ? const Color(0xFFFACC15) : const Color(0xFF9CA3AF),
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        child: SizedBox(
+          height: 60,
+          child: AnimatedScale(
+            scale: isSelected ? 1.15 : 1.0,
+            duration: const Duration(milliseconds: 2500),
+            curve: Curves.easeOutBack,
+            child: Icon(
+              icon,
+              size: 22,
+              color: isSelected
+                  ? const Color(0xFFFACC15)
+                  : const Color(0xFF9CA3AF),
+            ),
+          ),
         ),
       ),
     );

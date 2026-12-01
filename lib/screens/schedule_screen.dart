@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/schedule_service.dart';
 import '../services/reservation_service.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ScheduleScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -179,503 +180,461 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F7),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: const [
-            DrawerHeader(
-              decoration: BoxDecoration(color: Color(0xFF1C1C1E)),
-              child: Text(
-                'RoomSeek',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(50),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color.fromARGB(255, 13, 13, 19),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'RoomSeek',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1.0,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.meeting_room_rounded,
+                    size: 30,
+                    color: Color.fromRGBO(255, 193, 7, 1),
+                  ),
+                ],
               ),
             ),
-            ListTile(
-              leading: Icon(Icons.meeting_room_outlined),
-              title: Text('All Rooms'),
-            ),
-            ListTile(
-              leading: Icon(Icons.favorite_border),
-              title: Text('Favorites'),
-            ),
-          ],
+          ),
         ),
       ),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // HEADER
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(
-                children: [
-                  Builder(
-                    builder: (context) => GestureDetector(
-                      onTap: () => Scaffold.of(context).openDrawer(),
-                      child: Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.menu,
-                          color: Color(0xFF4B5563),
-                          size: 24,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Text(
-                    'RoomSeek',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF111827),
-                    ),
-                  ),
-                ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // TITLE
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Text(
+              'List of Rooms',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                color: const Color(0xFF111827),
               ),
             ),
+          ),
 
-            // TITLE
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 18, 20, 16),
-              child: Text(
-                'List of Rooms',
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
+          // DATE
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Date',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF111827),
+                  ),
                 ),
-              ),
-            ),
-
-            // DATE
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Date',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _dateController,
+                  readOnly: true,
+                  onTap: () => _selectDate(context),
+                  decoration: InputDecoration(
+                    hintText: 'DD/MM/YYYY',
+                    hintStyle: const TextStyle(color: Color(0xFF6B7280)),
+                    filled: true,
+                    fillColor: Colors.white,
+                    suffixIcon: const Icon(
+                      Icons.calendar_today_outlined,
+                      color: Color(0xFF6B7280),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _dateController,
-                    readOnly: true,
-                    onTap: () => _selectDate(context),
-                    decoration: InputDecoration(
-                      hintText: 'DD/MM/YYYY',
-                      hintStyle: const TextStyle(color: Color(0xFF6B7280)),
-                      filled: true,
-                      fillColor: Colors.white,
-                      suffixIcon: const Icon(
-                        Icons.calendar_today_outlined,
-                        color: Color(0xFF6B7280),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // START AND END TIME
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Start Time',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _startTimeController,
-                          readOnly: true,
-                          onTap: () =>
-                              _selectTime(context, _startTimeController),
-                          decoration: InputDecoration(
-                            hintText: '10:00 AM',
-                            filled: true,
-                            fillColor: Colors.white,
-                            suffixIcon: const Icon(
-                              Icons.access_time,
-                              color: Color(0xFF6B7280),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFD1D5DB),
-                              ),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'End Time',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _endTimeController,
-                          readOnly: true,
-                          onTap: () => _selectTime(context, _endTimeController),
-                          decoration: InputDecoration(
-                            hintText: '11:00 AM',
-                            filled: true,
-                            fillColor: Colors.white,
-                            suffixIcon: const Icon(
-                              Icons.access_time,
-                              color: Color(0xFF6B7280),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFD1D5DB),
-                              ),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // CHECK AVAILABILITY BUTTON
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: _checkAvailability,
-                  icon: const Icon(Icons.search),
-                  label: const Text(
-                    'Check Availability',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF59E0B),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
+                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // SEARCH
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
                     ),
-                  ],
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) {
-                    setState(() {
-                      _searchQuery = value.trim().toLowerCase();
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search room number...',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {
-                                _searchQuery = '';
-                              });
-                            },
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
+          ),
 
-            const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-            // ROOM LIST
-            Expanded(
-              child: availability == null
-                  ? const Center(
-                      child: Text(
-                        'Select a date and time to check room availability.',
-                        textAlign: TextAlign.center,
+          // START AND END TIME
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Start Time',
                         style: TextStyle(
-                          color: Color(0xFF6B7280),
-                          fontSize: 14,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF111827),
                         ),
                       ),
-                    )
-                  : FutureBuilder<List<dynamic>>(
-                      future: availability,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
-                        }
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _startTimeController,
+                        readOnly: true,
+                        onTap: () => _selectTime(context, _startTimeController),
+                        decoration: InputDecoration(
+                          hintText: '10:00 AM',
+                          filled: true,
+                          fillColor: Colors.white,
+                          suffixIcon: const Icon(
+                            Icons.access_time,
+                            color: Color(0xFF6B7280),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD1D5DB),
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'End Time',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _endTimeController,
+                        readOnly: true,
+                        onTap: () => _selectTime(context, _endTimeController),
+                        decoration: InputDecoration(
+                          hintText: '11:00 AM',
+                          filled: true,
+                          fillColor: Colors.white,
+                          suffixIcon: const Icon(
+                            Icons.access_time,
+                            color: Color(0xFF6B7280),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD1D5DB),
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
 
-                        if (snapshot.hasError) {
-                          return Center(
-                            child: Text('Error: ${snapshot.error}'),
-                          );
-                        }
+          const SizedBox(height: 16),
 
-                        final allRooms = snapshot.data ?? [];
+          // CHECK AVAILABILITY BUTTON
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: _checkAvailability,
+                icon: const Icon(Icons.search),
+                label: const Text(
+                  'Check Availability',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF59E0B),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ),
 
-                        // Only display available rooms
-                        final availableRooms = allRooms.where((room) {
-                          return room['isOccupied'] == false;
-                        }).toList();
+          const SizedBox(height: 16),
 
-                        // Apply search filter
-                        final filteredRooms = availableRooms.where((room) {
-                          final roomNumber = (room['roomNumber'] ?? '')
-                              .toString()
-                              .toLowerCase();
+          // SEARCH
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value.trim().toLowerCase();
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search room number...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _searchQuery = '';
+                            });
+                          },
+                        )
+                      : null,
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+          ),
 
-                          return roomNumber.contains(_searchQuery);
-                        }).toList();
+          const SizedBox(height: 12),
 
-                        if (filteredRooms.isEmpty) {
-                          return const Center(
-                            child: Text(
-                              'No available rooms found.',
-                              style: TextStyle(
-                                color: Color(0xFF6B7280),
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+          // ROOM LIST
+          Expanded(
+            child: availability == null
+                ? const Center(
+                    child: Text(
+                      'Select a date and time to check room availability.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                    ),
+                  )
+                : FutureBuilder<List<dynamic>>(
+                    future: availability,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      if (snapshot.hasError) {
+                        return Center(child: Text('Error: ${snapshot.error}'));
+                      }
+
+                      final allRooms = snapshot.data ?? [];
+
+                      // Only display available rooms
+                      final availableRooms = allRooms.where((room) {
+                        return room['isOccupied'] == false;
+                      }).toList();
+
+                      // Apply search filter
+                      final filteredRooms = availableRooms.where((room) {
+                        final roomNumber = (room['roomNumber'] ?? '')
+                            .toString()
+                            .toLowerCase();
+
+                        return roomNumber.contains(_searchQuery);
+                      }).toList();
+
+                      if (filteredRooms.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'No available rooms found.',
+                            style: TextStyle(
+                              color: Color(0xFF6B7280),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
+                        itemCount: filteredRooms.length,
+                        itemBuilder: (context, index) {
+                          final room = filteredRooms[index];
+
+                          final roomText = (room['roomNumber'] ?? 'N/A')
+                              .toString();
+
+                          final dayText = _selectedDate == null
+                              ? 'N/A'
+                              : [
+                                  'MON',
+                                  'TUE',
+                                  'WED',
+                                  'THU',
+                                  'FRI',
+                                  'SAT',
+                                  'SUN',
+                                ][_selectedDate!.weekday - 1];
+
+                          return GestureDetector(
+                            onTap: () => _showRoomDetails(
+                              Map<String, dynamic>.from(room),
+                            ),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 14),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.05),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  // ROOM NUMBER
+                                  Container(
+                                    width: 68,
+                                    height: 68,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFEF6E4),
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      roomText,
+                                      style: const TextStyle(
+                                        color: Color(0xFF111827),
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(width: 14),
+
+                                  // ROOM DETAILS
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFDCFCE7),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'AVAILABLE',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 0.5,
+                                              color: Color(0xFF16A34A),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: _buildInfoColumn(
+                                                label: 'DAY',
+                                                icon: Icons
+                                                    .calendar_today_outlined,
+                                                value: dayText,
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: _buildInfoColumn(
+                                                label: 'START',
+                                                icon: Icons.access_time,
+                                                value:
+                                                    _startTimeController.text,
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: _buildInfoColumn(
+                                                label: 'END',
+                                                icon: Icons.access_time,
+                                                value: _endTimeController.text,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           );
-                        }
-
-                        return ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
-                          itemCount: filteredRooms.length,
-                          itemBuilder: (context, index) {
-                            final room = filteredRooms[index];
-
-                            final roomText = (room['roomNumber'] ?? 'N/A')
-                                .toString();
-
-                            final dayText = _selectedDate == null
-                                ? 'N/A'
-                                : [
-                                    'MON',
-                                    'TUE',
-                                    'WED',
-                                    'THU',
-                                    'FRI',
-                                    'SAT',
-                                    'SUN',
-                                  ][_selectedDate!.weekday - 1];
-
-                            return GestureDetector(
-                              onTap: () => _showRoomDetails(
-                                Map<String, dynamic>.from(room),
-                              ),
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 14),
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(18),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.05,
-                                      ),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    // ROOM NUMBER
-                                    Container(
-                                      width: 68,
-                                      height: 68,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFFEF6E4),
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: Text(
-                                        roomText,
-                                        style: const TextStyle(
-                                          color: Color(0xFF111827),
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 14),
-
-                                    // ROOM DETAILS
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 14,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFDCFCE7),
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                            ),
-                                            child: const Text(
-                                              'AVAILABLE',
-                                              style: TextStyle(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: 0.5,
-                                                color: Color(0xFF16A34A),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: _buildInfoColumn(
-                                                  label: 'DAY',
-                                                  icon: Icons
-                                                      .calendar_today_outlined,
-                                                  value: dayText,
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: _buildInfoColumn(
-                                                  label: 'START',
-                                                  icon: Icons.access_time,
-                                                  value:
-                                                      _startTimeController.text,
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: _buildInfoColumn(
-                                                  label: 'END',
-                                                  icon: Icons.access_time,
-                                                  value:
-                                                      _endTimeController.text,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
