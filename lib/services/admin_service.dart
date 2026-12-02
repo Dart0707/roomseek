@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AdminService {
-  static const String baseUrl = 'http://localhost:5000/api';
+  static const String baseUrl = 'https://roomseek.vercel.app/api';
 
   // ADD SCHEDULE
   static Future<Map<String, dynamic>> addSchedule({

@@ -5,12 +5,26 @@ const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 
-const { initializeApp, applicationDefault } = require("firebase-admin/app");
+const {
+    initializeApp,
+    applicationDefault,
+    cert,
+} = require("firebase-admin/app");
 const { getDataConnect } = require("firebase-admin/data-connect");
+
+const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+if (process.env.VERCEL && !serviceAccountJson) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT must be configured on Vercel.");
+}
+
+const firebaseCredential = serviceAccountJson
+    ? cert(JSON.parse(serviceAccountJson))
+    : applicationDefault();
 
 // Initialize Firebase
 const app = initializeApp({
-    credential: applicationDefault(),
+    credential: firebaseCredential,
     projectId: "roomseek-233b5",
 });
 
