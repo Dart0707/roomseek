@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ReservationRequestsService {
-  static const String baseUrl = 'http://localhost:5000/api';
+  static const String baseUrl = 'https://roomseek.vercel.app/api';
 
   // Retrieve all reservation requests
   static Future<List<dynamic>> getReservations() async {
