@@ -1,8 +1,3 @@
-// MAKE SURE TO CONNECT THIS INTO THE DASHBOARD SCREEN AND THE NAVIGATION BAR
-// ^  haven't done ts yet, please do once i've completed the details part   ^
-import 'dart:js_interop';
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
@@ -19,93 +14,59 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // constants for home screen
   final List<BoxShadow> _shadows = [
-    BoxShadow(
+    const BoxShadow(
       blurRadius: 8,
       color: Color.fromARGB(255, 200, 200, 200),
       spreadRadius: 0,
     ),
   ];
-  final Color _yellow = Color(0xFFFFC107);
+  final Color _yellow = const Color(0xFFFFC107);
 
-  dynamic _rooms = [];
-  final TextEditingController _searchBarTEC = TextEditingController();
+  List<dynamic> _rooms = [];
   String _username = "";
 
-  // pass here the UID once the user has logged in
   @override
   void initState() {
     super.initState();
-    print("\n\ncall init state\n\n");
     _username = widget.user['name'].toString();
     _fetchRooms();
   }
 
-  // populates the list map with all reserved rooms of the user regardless of the status
-  // IMPORTANT! update the entire method since this only generates test data
-  // Sort by (optional?):
-  // 1. Status (Approved -> Pending -> Denied)
-  // 2. Date and time (Prioritize ones closer to current date, then sort by time)
-  // 3. Room Number
   Future<void> _fetchRooms() async {
-    _rooms.clear();
-
-    _rooms = await ReservationService.getUserReservations(
+    final fetched = await ReservationService.getUserReservations(
       idNum: widget.user['idNum'].toString(),
     );
 
-    _rooms.sort((a, b) {
-      const priority = {'PENDING': 0, 'APPROVED': 1, 'REJECTED': 2};
-
-      final priorityA = priority[a['status']] ?? 4;
-      final priorityB = priority[b['status']] ?? 4;
-
-      return priorityA.compareTo(priorityB);
-    });
-
     if (mounted) {
-      setState(() {});
+      setState(() {
+        _rooms = List<dynamic>.from(fetched);
+      });
     }
   }
 
-  // complete the method on how to filter the view by room number
-  void filter() {
-    setState(() {});
-  }
-
-  // remove the room reservation from the list and database upon deletion
-  // currently, the method removes the room from the list, but not from the database
-  Future<void> _removeFromList(int index) async {
-    if (_rooms.isA(List)) {
-      _rooms.removeAt(index);
-    }
-    _fetchRooms();
-  }
-
-  // generates the status widget. please edit the case values when necessary to match
-  // the ones returned by the database when linked to back-end
-  Container _status(String status) {
+  Widget _status(String status) {
     Color bg, fg;
     switch (status) {
       case "APPROVED":
-        bg = Color(0xFFE6F8EB);
-        fg = Color(0xFF2A884A);
+        bg = const Color(0xFFE6F8EB);
+        fg = const Color(0xFF2A884A);
         break;
       case "PENDING":
-        bg = Color(0xFFF8F7E6);
-        fg = Color(0xFFFFC107);
+        bg = const Color(0xFFF8F7E6);
+        fg = const Color(0xFFFFC107);
         break;
       case "REJECTED":
-        bg = Color(0xFFFFE3E3);
-        fg = Color(0xFFE20000);
+        bg = const Color(0xFFFFE3E3);
+        fg = const Color(0xFFE20000);
         break;
       default:
-        return Container(); // return nothing if invalid status
+        return const SizedBox.shrink();
     }
 
     return Container(
       width: 100,
+      padding: const EdgeInsets.symmetric(vertical: 2),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(50),
@@ -115,19 +76,19 @@ class _HomeScreenState extends State<HomeScreen> {
         status,
         style: GoogleFonts.plusJakartaSans(
           color: fg,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
       ),
     );
   }
 
-  // creates the individual room widget
-  GestureDetector _createRoom(int index) {
+  Widget _createRoom(dynamic room) {
     return GestureDetector(
-      onTap: () => _showRoom(index),
+      onTap: () => _showRoom(room),
       child: Container(
-        padding: EdgeInsets.all(15),
-        margin: EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.all(15),
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
@@ -137,16 +98,16 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             // room number
             Container(
-              margin: EdgeInsets.only(right: 10),
+              margin: const EdgeInsets.only(right: 12),
               height: 80,
               width: 80,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Color(0xFFFFF7E1),
+                color: const Color(0xFFFFF7E1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                _rooms[index]['roomInfo']['roomNumber'].toString(),
+                room['roomInfo']['roomNumber'].toString(),
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w800,
                   fontSize: 26,
@@ -160,12 +121,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // first row: status
-                  _status(_rooms[index]['status'].toString()),
+                  _status(room['status'].toString()),
+                  const SizedBox(height: 15),
 
-                  SizedBox(height: 15),
-
-                  // second row: texts
+                  // labels
                   Row(
                     children: [
                       Expanded(
@@ -175,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color.fromARGB(255, 175, 175, 175),
+                            color: const Color.fromARGB(255, 175, 175, 175),
                           ),
                         ),
                       ),
@@ -186,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color.fromARGB(255, 175, 175, 175),
+                            color: const Color.fromARGB(255, 175, 175, 175),
                           ),
                         ),
                       ),
@@ -197,14 +156,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color.fromARGB(255, 175, 175, 175),
+                            color: const Color.fromARGB(255, 175, 175, 175),
                           ),
                         ),
                       ),
                     ],
                   ),
 
-                  // third row: details
+                  // values
                   Row(
                     children: [
                       Expanded(
@@ -216,10 +175,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               size: 12,
                               color: _yellow,
                             ),
+                            const SizedBox(width: 4),
                             Text(
                               DateFormat(
                                 "MM/dd",
-                              ).format(DateTime.parse(_rooms[index]['date'])),
+                              ).format(DateTime.parse(room['date'])),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -233,8 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           children: [
                             Icon(Icons.schedule, size: 12, color: _yellow),
+                            const SizedBox(width: 4),
                             Text(
-                              _rooms[index]['fromTime'].toString(),
+                              room['fromTime'].toString(),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -248,8 +209,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           children: [
                             Icon(Icons.schedule, size: 12, color: _yellow),
+                            const SizedBox(width: 4),
                             Text(
-                              _rooms[index]['toTime'].toString(),
+                              room['toTime'].toString(),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -269,22 +231,71 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // details page
-  void _showRoom(int index) {
+  // Collapsible dropdown section for each status category
+  Widget _buildStatusDropdown({
+    required String title,
+    required List<dynamic> rooms,
+    bool initiallyExpanded = true,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: _shadows,
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: initiallyExpanded,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          iconColor: const Color(0xFF111827),
+          collapsedIconColor: const Color(0xFF6B7280),
+          title: Text(
+            '$title (${rooms.length})',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: const Color(0xFF111827),
+            ),
+          ),
+          children: rooms.isEmpty
+              ? [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'No ${title.toLowerCase()} yet.',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF9CA3AF),
+                      ),
+                    ),
+                  ),
+                ]
+              : rooms.map((room) => _createRoom(room)).toList(),
+        ),
+      ),
+    );
+  }
+
+  void _showRoom(dynamic room) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) => DraggableScrollableSheet(
         expand: false,
         snap: true,
-        initialChildSize: 1,
+        initialChildSize: 0.75,
         minChildSize: 0.1,
         maxChildSize: 1,
-        snapSizes: [0.5, 1],
+        snapSizes: const [0.5, 1],
         builder: (context, scrollController) => Container(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           alignment: Alignment.topCenter,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -299,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   width: 44,
                   height: 5,
-                  margin: EdgeInsets.only(bottom: 20),
+                  margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade400,
                     borderRadius: BorderRadius.circular(100),
@@ -312,13 +323,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 spacing: 20,
                 children: [
                   Text(
-                    "Room ${_rooms[index]['roomInfo']['roomNumber'].toString()}",
+                    "Room ${room['roomInfo']['roomNumber'].toString()}",
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w800,
                       fontSize: 30,
                     ),
                   ),
-                  _status(_rooms[index]['status'].toString()),
+                  _status(room['status'].toString()),
                 ],
               ),
 
@@ -348,11 +359,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             DateFormat(
                               "MM/dd/yyyy",
-                            ).format(DateTime.parse(_rooms[index]['date'])),
+                            ).format(DateTime.parse(room['date'])),
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w500,
                               fontSize: 16,
-                              color: Color.fromARGB(255, 150, 150, 150),
+                              color: const Color.fromARGB(255, 150, 150, 150),
                             ),
                           ),
                         ],
@@ -376,11 +387,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(Icons.schedule, size: 16, color: _yellow),
                           Text(
-                            _rooms[index]['fromTime'].toString(),
+                            room['fromTime'].toString(),
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w500,
                               fontSize: 16,
-                              color: Color.fromARGB(255, 150, 150, 150),
+                              color: const Color.fromARGB(255, 150, 150, 150),
                             ),
                           ),
                         ],
@@ -404,11 +415,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(Icons.schedule, size: 16, color: _yellow),
                           Text(
-                            _rooms[index]['toTime'].toString(),
+                            room['toTime'].toString(),
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w500,
                               fontSize: 16,
-                              color: Color.fromARGB(255, 150, 150, 150),
+                              color: const Color.fromARGB(255, 150, 150, 150),
                             ),
                           ),
                         ],
@@ -429,38 +440,15 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: SingleChildScrollView(
                   child: Text(
-                    _rooms[index]['reason'].toString(),
+                    room['reason'].toString(),
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w500,
                       fontSize: 16,
-                      color: Color.fromARGB(255, 150, 150, 150),
+                      color: const Color.fromARGB(255, 150, 150, 150),
                     ),
                   ),
                 ),
               ),
-
-              _rooms[index]['status'].toString() == "REJECTED"
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF1E1E1E),
-                            ),
-                            child: Text(
-                              "REMOVE FROM YOUR RESERVATIONS",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                                color: Colors.white,
-                              ),
-                            ),
-                            onPressed: () => _removeFromList(index),
-                          ),
-                        ),
-                      ],
-                    )
-                  : SizedBox(),
             ],
           ),
         ),
@@ -470,6 +458,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final approvedRooms =
+        _rooms.where((r) => r['status'].toString() == 'APPROVED').toList();
+    final pendingRooms =
+        _rooms.where((r) => r['status'].toString() == 'PENDING').toList();
+    final declinedRooms =
+        _rooms.where((r) => r['status'].toString() == 'REJECTED').toList();
+
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50),
@@ -512,7 +507,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       body: Container(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -527,76 +522,31 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SizedBox(height: 24),
-
-            // search bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: _shadows,
-                ),
-                child: TextSelectionTheme(
-                  data: const TextSelectionThemeData(
-                    selectionColor: Color.fromARGB(255, 200, 200, 200),
-                  ),
-                  child: TextField(
-                    controller: _searchBarTEC,
-                    style: GoogleFonts.plusJakartaSans(),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: Colors.white,
-                      hoverColor: Colors.white,
-                      hintText: 'Enter a room number...',
-                      hintStyle: GoogleFonts.plusJakartaSans(color: Colors.grey),
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(
-                          color: Color.fromARGB(255, 175, 175, 175),
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 16,
-                      ),
-                    ),
-                    cursorColor: Colors.black,
-                    keyboardType: TextInputType.number,
-                    onChanged: (value) => filter(),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            // "Your Reserved Rooms"
-            Text(
-              'Your Reserved Rooms (${_rooms.length})',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.3,
-                color: const Color(0xFF111827),
-              ),
-            ),
-
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
 
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _fetchRooms,
-                child: ListView.builder(
+                child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: _rooms.length,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  itemBuilder: (context, index) => _createRoom(index),
+                  padding: const EdgeInsets.only(bottom: 100),
+                  children: [
+                    _buildStatusDropdown(
+                      title: 'Approved Rooms',
+                      rooms: approvedRooms,
+                      initiallyExpanded: true,
+                    ),
+                    _buildStatusDropdown(
+                      title: 'Pending Rooms',
+                      rooms: pendingRooms,
+                      initiallyExpanded: true,
+                    ),
+                    _buildStatusDropdown(
+                      title: 'Declined Rooms',
+                      rooms: declinedRooms,
+                      initiallyExpanded: false,
+                    ),
+                  ],
                 ),
               ),
             ),

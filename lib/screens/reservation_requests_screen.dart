@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../services/reservation_requests_service.dart';
 
 class ReservationRequestsScreen extends StatefulWidget {
@@ -12,8 +12,7 @@ class ReservationRequestsScreen extends StatefulWidget {
       _ReservationRequestsScreenState();
 }
 
-class _ReservationRequestsScreenState
-    extends State<ReservationRequestsScreen> {
+class _ReservationRequestsScreenState extends State<ReservationRequestsScreen> {
   late Future<List<dynamic>> reservations;
   bool _isUpdating = false;
 
@@ -56,21 +55,27 @@ class _ReservationRequestsScreenState
       builder: (context) => AlertDialog(
         title: Text(
           '${status == 'APPROVED' ? 'Approve' : 'Reject'} Reservation?',
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
         ),
-        content: Text('Are you sure you want to $action this reservation?'),
+        content: Text(
+          'Are you sure you want to $action this reservation?',
+          style: GoogleFonts.plusJakartaSans(),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('CANCEL'),
+            child: Text('CANCEL', style: GoogleFonts.plusJakartaSans()),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  status == 'APPROVED' ? Colors.green : Colors.red,
+              backgroundColor: status == 'APPROVED' ? Colors.green : Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: Text(status == 'APPROVED' ? 'APPROVE' : 'REJECT'),
+            child: Text(
+              status == 'APPROVED' ? 'APPROVE' : 'REJECT',
+              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -96,7 +101,10 @@ class _ReservationRequestsScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Reservation ${status.toLowerCase()} successfully!'),
+          content: Text(
+            'Reservation ${status.toLowerCase()} successfully!',
+            style: GoogleFonts.plusJakartaSans(),
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -105,7 +113,10 @@ class _ReservationRequestsScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          content: Text(
+            error.toString().replaceFirst('Exception: ', ''),
+            style: GoogleFonts.plusJakartaSans(),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -134,49 +145,63 @@ class _ReservationRequestsScreenState
     }
   }
 
-  // SECTION HEADER
-  Widget _sectionHeader(String title, int count, Color color) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 4,
-            height: 22,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 5,
-            ),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              count.toString(),
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-              ),
-            ),
+  // COLLAPSIBLE DROPDOWN SECTION (Matches HomeScreen style)
+  Widget _buildRequestsDropdown({
+    required String title,
+    required List<dynamic> items,
+    bool initiallyExpanded = true,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: initiallyExpanded,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          iconColor: const Color(0xFF111827),
+          collapsedIconColor: const Color(0xFF6B7280),
+          title: Text(
+            '$title (${items.length})',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: const Color(0xFF111827),
+            ),
+          ),
+          children: items.isEmpty
+              ? [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'No ${title.toLowerCase()} yet.',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF9CA3AF),
+                      ),
+                    ),
+                  ),
+                ]
+              : items
+                    .map(
+                      (request) =>
+                          _reservationCard(Map<String, dynamic>.from(request)),
+                    )
+                    .toList(),
+        ),
       ),
     );
   }
@@ -190,7 +215,7 @@ class _ReservationRequestsScreenState
     final reservationId = reservation['reservationId']?.toString() ?? '';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -214,14 +239,14 @@ class _ReservationRequestsScreenState
                   children: [
                     Text(
                       user['name'] ?? 'Unknown Requestor',
-                      style: const TextStyle(
+                      style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),
                     ),
                     Text(
                       reservation['idNum'] ?? '',
-                      style: TextStyle(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.grey.shade600,
                         fontSize: 12,
                       ),
@@ -235,12 +260,12 @@ class _ReservationRequestsScreenState
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: _statusColor(status).withOpacity(0.12),
+                  color: _statusColor(status).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   status,
-                  style: TextStyle(
+                  style: GoogleFonts.plusJakartaSans(
                     color: _statusColor(status),
                     fontWeight: FontWeight.w800,
                     fontSize: 10,
@@ -278,9 +303,9 @@ class _ReservationRequestsScreenState
 
           const SizedBox(height: 12),
 
-          const Text(
+          Text(
             'REASON',
-            style: TextStyle(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 10,
               fontWeight: FontWeight.w800,
               color: Colors.grey,
@@ -291,7 +316,7 @@ class _ReservationRequestsScreenState
 
           Text(
             reservation['reason'] ?? 'No reason provided.',
-            style: const TextStyle(fontSize: 13, height: 1.4),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.4),
           ),
 
           // ACTION BUTTONS
@@ -304,15 +329,20 @@ class _ReservationRequestsScreenState
                     onPressed: _isUpdating || reservationId.isEmpty
                         ? null
                         : () => _updateReservationStatus(
-                              reservationId,
-                              'REJECTED',
-                            ),
+                            reservationId,
+                            'REJECTED',
+                          ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
                       side: const BorderSide(color: Colors.red),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    child: const Text('REJECT'),
+                    child: Text(
+                      'REJECT',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -321,15 +351,20 @@ class _ReservationRequestsScreenState
                     onPressed: _isUpdating || reservationId.isEmpty
                         ? null
                         : () => _updateReservationStatus(
-                              reservationId,
-                              'APPROVED',
-                            ),
+                            reservationId,
+                            'APPROVED',
+                          ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF222222),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    child: const Text('APPROVE'),
+                    child: Text(
+                      'APPROVE',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -384,7 +419,7 @@ class _ReservationRequestsScreenState
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 12),
+              style: GoogleFonts.plusJakartaSans(fontSize: 12),
             ),
           ),
         ],
@@ -400,22 +435,19 @@ class _ReservationRequestsScreenState
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Reservation Requests',
-          style: TextStyle(
+          style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
         ),
       ),
-
       body: FutureBuilder<List<dynamic>>(
         future: reservations,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -423,7 +455,10 @@ class _ReservationRequestsScreenState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Failed to load reservation requests.'),
+                  Text(
+                    'Failed to load reservation requests.',
+                    style: GoogleFonts.plusJakartaSans(),
+                  ),
                   const SizedBox(height: 10),
                   ElevatedButton(
                     onPressed: () {
@@ -431,7 +466,7 @@ class _ReservationRequestsScreenState
                         _loadReservations();
                       });
                     },
-                    child: const Text('RETRY'),
+                    child: Text('RETRY', style: GoogleFonts.plusJakartaSans()),
                   ),
                 ],
               ),
@@ -456,14 +491,12 @@ class _ReservationRequestsScreenState
               return statusA.compareTo(statusB);
             }
 
-            final dateA = DateTime.tryParse(
-                  a['createdAt']?.toString() ?? '',
-                ) ??
+            final dateA =
+                DateTime.tryParse(a['createdAt']?.toString() ?? '') ??
                 DateTime.fromMillisecondsSinceEpoch(0);
 
-            final dateB = DateTime.tryParse(
-                  b['createdAt']?.toString() ?? '',
-                ) ??
+            final dateB =
+                DateTime.tryParse(b['createdAt']?.toString() ?? '') ??
                 DateTime.fromMillisecondsSinceEpoch(0);
 
             return dateB.compareTo(dateA);
@@ -476,64 +509,26 @@ class _ReservationRequestsScreenState
 
           final completedRequests = requests
               .where(
-                (r) => [
-                  'APPROVED',
-                  'REJECTED',
-                  'CANCELLED',
-                ].contains(r['status']),
+                (r) =>
+                    ['APPROVED', 'REJECTED', 'CANCELLED'].contains(r['status']),
               )
               .toList();
 
           return RefreshIndicator(
             onRefresh: _refreshReservations,
             child: ListView(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 100),
               children: [
-                // PENDING SECTION
-                _sectionHeader(
-                  'Pending Requests',
-                  pendingRequests.length,
-                  Colors.white,
+                _buildRequestsDropdown(
+                  title: 'Pending Requests',
+                  items: pendingRequests,
+                  initiallyExpanded: true,
                 ),
-
-                if (pendingRequests.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 20),
-                    child: Text(
-                      'No pending requests.',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                else
-                  ...pendingRequests.map(
-                    (request) => _reservationCard(
-                      Map<String, dynamic>.from(request),
-                    ),
-                  ),
-
-                const SizedBox(height: 20),
-
-                // COMPLETED SECTION
-                _sectionHeader(
-                  'Completed Requests',
-                  completedRequests.length,
-                  Colors.white,
+                _buildRequestsDropdown(
+                  title: 'Completed Requests',
+                  items: completedRequests,
+                  initiallyExpanded: false,
                 ),
-
-                if (completedRequests.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 20),
-                    child: Text(
-                      'No completed requests.',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                else
-                  ...completedRequests.map(
-                    (request) => _reservationCard(
-                      Map<String, dynamic>.from(request),
-                    ),
-                  ),
               ],
             ),
           );
