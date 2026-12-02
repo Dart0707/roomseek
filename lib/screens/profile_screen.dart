@@ -120,11 +120,6 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // MENU BUTTONS
-            _buildMenuButton(
-              icon: Icons.settings_outlined,
-              label: 'SETTINGS',
-              onTap: () {},
-            ),
             const SizedBox(height: 14),
             _buildMenuButton(
               icon: Icons.logout,

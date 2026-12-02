@@ -12,6 +12,8 @@ class AdminScreen extends StatefulWidget {
 
 class _AdminScreenState extends State<AdminScreen> {
   late Future<List<dynamic>> schedules;
+  static const int _itemsPerPage = 5;
+  int _currentPage = 0;
 
   final days = [
     'Monday',
@@ -30,6 +32,7 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   void _refreshSchedules() {
+    _currentPage = 0;
     schedules = ScheduleService.getSchedules();
   }
 
@@ -39,7 +42,7 @@ class _AdminScreenState extends State<AdminScreen> {
       backgroundColor: const Color(0xFFF3F3F3),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 16, 22, 100),
+          padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -86,102 +89,95 @@ class _AdminScreenState extends State<AdminScreen> {
 
                   final data = snapshot.data ?? [];
 
-                  final pendingSchedules = data
-                      .where(
-                        (s) =>
-                            s['status']?.toString().toUpperCase() == 'PENDING',
-                      )
-                      .toList();
-                  final approvedSchedules = data
-                      .where(
-                        (s) =>
-                            s['status']?.toString().toUpperCase() == 'APPROVED',
-                      )
-                      .toList();
-                  final declinedSchedules = data
-                      .where(
-                        (s) =>
-                            s['status']?.toString().toUpperCase() == 'REJECTED',
-                      )
-                      .toList();
+                  final pageCount = (data.length / _itemsPerPage).ceil();
+
+                  final safePage = _currentPage < pageCount
+                      ? _currentPage
+                      : pageCount - 1;
+
+                  final startIndex = safePage * _itemsPerPage;
+
+                  final endIndex = (startIndex + _itemsPerPage > data.length)
+                      ? data.length
+                      : startIndex + _itemsPerPage;
+
+                  final pageData = data.sublist(startIndex, endIndex);
+
+                  if (data.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(30),
+                        child: Text(
+                          'No room schedules available.',
+                          style: GoogleFonts.plusJakartaSans(),
+                        ),
+                      ),
+                    );
+                  }
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildStatusDropdown(
-                        title: 'Pending Schedules',
-                        items: pendingSchedules,
-                        initiallyExpanded: true,
+                      Text(
+                        '${data.length} Schedules',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      _buildStatusDropdown(
-                        title: 'Approved Schedules',
-                        items: approvedSchedules,
-                        initiallyExpanded: true,
+                      const SizedBox(height: 12),
+                      ...pageData.map(
+                        (s) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _scheduleCard(s),
+                        ),
                       ),
-                      _buildStatusDropdown(
-                        title: 'Declined Schedules',
-                        items: declinedSchedules,
-                        initiallyExpanded: false,
-                      ),
+
+                      if (pageCount > 1) ...[
+                        const SizedBox(height: 12),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton.icon(
+                              onPressed: safePage > 0
+                                  ? () {
+                                      setState(() {
+                                        _currentPage = safePage - 1;
+                                      });
+                                    }
+                                  : null,
+                              icon: const Icon(Icons.chevron_left),
+                              label: const Text('Previous'),
+                            ),
+
+                            Text(
+                              'Page ${safePage + 1} of $pageCount',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+
+                            TextButton.icon(
+                              onPressed: safePage < pageCount - 1
+                                  ? () {
+                                      setState(() {
+                                        _currentPage = safePage + 1;
+                                      });
+                                    }
+                                  : null,
+                              icon: const Icon(Icons.chevron_right),
+                              label: const Text('Next'),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   );
                 },
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  // COLLAPSIBLE STATUS DROPDOWN
-  Widget _buildStatusDropdown({
-    required String title,
-    required List<dynamic> items,
-    bool initiallyExpanded = true,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: _box(14, Colors.white),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: initiallyExpanded,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          iconColor: const Color(0xFF111827),
-          collapsedIconColor: const Color(0xFF6B7280),
-          title: Text(
-            '$title (${items.length})',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-              color: const Color(0xFF111827),
-            ),
-          ),
-          children: items.isEmpty
-              ? [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
-                      'No ${title.toLowerCase()} yet.',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF9CA3AF),
-                      ),
-                    ),
-                  ),
-                ]
-              : items
-                    .map(
-                      (s) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _scheduleCard(s),
-                      ),
-                    )
-                    .toList(),
         ),
       ),
     );

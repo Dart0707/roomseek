@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/schedule_service.dart';
 import '../services/reservation_service.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 class ScheduleScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -103,6 +104,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   // Check room availability
+
   void _checkAvailability() {
     if (_selectedDate == null ||
         _startTimeController.text.isEmpty ||
@@ -115,15 +117,35 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       return;
     }
 
-    final day = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ][_selectedDate!.weekday - 1];
+    // Convert time strings to minutes
+    int toMinutes(String time) {
+      final parsed = DateFormat('hh:mm a').parseStrict(time);
+      return parsed.hour * 60 + parsed.minute;
+    }
+
+    final start = toMinutes(_startTimeController.text);
+    final end = toMinutes(_endTimeController.text);
+
+    // Validate time range
+    if (start >= end) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('End time must be later than start time.'),
+        ),
+      );
+      return;
+    }
+
+    // Prevent searching for past dates
+    final today = DateUtils.dateOnly(DateTime.now());
+    final selectedDate = DateUtils.dateOnly(_selectedDate!);
+
+    if (selectedDate.isBefore(today)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select today or a future date.')),
+      );
+      return;
+    }
 
     setState(() {
       availability = ScheduleService.getRoomAvailability(
@@ -489,6 +511,27 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
           const SizedBox(height: 12),
 
+          Padding(
+            padding: const EdgeInsets.only(left: 20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Available Rooms',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      color: const Color(0xFF111827),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
           // ROOM LIST
           Expanded(
             child: availability == null
@@ -511,6 +554,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       }
 
                       final allRooms = snapshot.data ?? [];
+
+                      debugPrint(
+                        '========== ROOM AVAILABILITY DEBUG ==========',
+                      );
+                      debugPrint('ALL ROOMS: $allRooms');
+
+                      debugPrint(
+                        'AVAILABLE ROOMS: ${allRooms.where((room) => room['isOccupied'] == false).toList()}',
+                      );
+
+                      debugPrint(
+                        '=============================================',
+                      );
 
                       // Only display available rooms
                       final availableRooms = allRooms.where((room) {
@@ -611,21 +667,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 14,
                                             vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFDCFCE7),
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                          ),
-                                          child: const Text(
-                                            'AVAILABLE',
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 0.5,
-                                              color: Color(0xFF16A34A),
-                                            ),
                                           ),
                                         ),
                                         const SizedBox(height: 10),
@@ -791,25 +832,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
                     const SizedBox(height: 20),
 
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDCFCE7),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Text(
-                        'AVAILABLE',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF16A34A),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
                     const Text(
                       'Checked Time',
                       style: TextStyle(
@@ -920,65 +942,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       const SizedBox(height: 8),
                       Text(
                         timeError ?? '',
-                        style: const TextStyle(
-                          color: Colors.red,
-                          fontSize: 13,
-                        ),
+                        style: const TextStyle(color: Colors.red, fontSize: 13),
                       ),
                     ],
-
-                    const SizedBox(height: 24),
-
-                    const Text(
-                      'Existing Schedules',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    if (roomSchedules.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          'No schedules for this day.',
-                          style: TextStyle(color: Color(0xFF6B7280)),
-                        ),
-                      )
-                    else
-                      ...roomSchedules.map((schedule) {
-                        return Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${schedule['fromTime']} - ${schedule['toTime']}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF111827),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${schedule['day']}',
-                                style: const TextStyle(
-                                  color: Color(0xFF6B7280),
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
 
                     const SizedBox(height: 24),
 
