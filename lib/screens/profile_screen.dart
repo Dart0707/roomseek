@@ -100,17 +100,6 @@ class ProfileScreen extends StatelessWidget {
                           color: const Color(0xFF111827),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          // Edit profile action
-                        },
-                        child: const Icon(
-                          Icons.edit_outlined,
-                          size: 20,
-                          color: Color(0xFF111827),
-                        ),
-                      ),
                     ],
                   ),
                 ],

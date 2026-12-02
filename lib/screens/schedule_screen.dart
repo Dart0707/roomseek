@@ -606,15 +606,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
                           final dayText = _selectedDate == null
                               ? 'N/A'
-                              : [
-                                  'MON',
-                                  'TUE',
-                                  'WED',
-                                  'THU',
-                                  'FRI',
-                                  'SAT',
-                                  'SUN',
-                                ][_selectedDate!.weekday - 1];
+                              : "${_selectedDate!.month}/${_selectedDate!.day}";
 
                           return GestureDetector(
                             onTap: () => _showRoomDetails(
@@ -674,7 +666,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                           children: [
                                             Expanded(
                                               child: _buildInfoColumn(
-                                                label: 'DAY',
+                                                label: 'DATE',
                                                 icon: Icons
                                                     .calendar_today_outlined,
                                                 value: dayText,
@@ -931,7 +923,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     const SizedBox(height: 8),
 
                     Text(
-                      'Available slot: $slotFrom - $slotTo',
+                      'Chosen slot: $slotFrom - $slotTo',
                       style: const TextStyle(
                         color: Color(0xFF6B7280),
                         fontSize: 13,
