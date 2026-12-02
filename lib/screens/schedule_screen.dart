@@ -69,10 +69,37 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
     if (picked != null && context.mounted) {
       setState(() {
-        controller.text = picked.format(context);
+        controller.text = _formatTime(picked);
         availability = null;
       });
     }
+  }
+
+  // Wide Search: convert "8:00 AM" / "01:00 PM" to minutes since midnight
+  int? _toMinutes(String time) {
+    final match = RegExp(
+      r'^(\d{1,2}):(\d{2})\s*(AM|PM)$',
+      caseSensitive: false,
+    ).firstMatch(time.trim());
+    if (match == null) return null;
+
+    var hours = int.parse(match.group(1)!);
+    final minutes = int.parse(match.group(2)!);
+    final period = match.group(3)!.toUpperCase();
+
+    if (hours < 1 || hours > 12 || minutes > 59) return null;
+    if (period == 'PM' && hours != 12) hours += 12;
+    if (period == 'AM' && hours == 12) hours = 0;
+
+    return hours * 60 + minutes;
+  }
+
+  // Wide Search: always format as "h:mm AM/PM" (the server only accepts this format)
+  String _formatTime(TimeOfDay time) {
+    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+    return '$hour:$minute $period';
   }
 
   // Check room availability
@@ -107,7 +134,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     });
   }
 
-  Future<void> _submitReservation(String roomId) async {
+  //Wide Seach Modified
+
+  Future<void> _submitReservation(
+    String roomId,
+    String fromTime,
+    String toTime,
+  ) async {
     final reason = _reasonController.text.trim();
 
     if (reason.isEmpty) {
@@ -139,8 +172,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         roomId: roomId,
         idNum: idNum,
         date: _selectedDate!.toIso8601String().split('T').first,
-        fromTime: _startTimeController.text,
-        toTime: _endTimeController.text,
+        //Wide Search modification
+        fromTime: fromTime,
+        toTime: toTime,
         reason: reason,
       );
 
@@ -609,15 +643,24 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                               child: _buildInfoColumn(
                                                 label: 'START',
                                                 icon: Icons.access_time,
+                                                // Wide Search Modified
                                                 value:
-                                                    _startTimeController.text,
+                                                    (room['fromTime'] ??
+                                                            _startTimeController
+                                                                .text)
+                                                        .toString(),
                                               ),
                                             ),
                                             Expanded(
                                               child: _buildInfoColumn(
                                                 label: 'END',
                                                 icon: Icons.access_time,
-                                                value: _endTimeController.text,
+                                                // Wide Search Modified
+                                                value:
+                                                    (room['toTime'] ??
+                                                            _endTimeController
+                                                                .text)
+                                                        .toString(),
                                               ),
                                             ),
                                           ],
@@ -642,6 +685,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   // Room details bottom sheet
   void _showRoomDetails(Map<String, dynamic> room) {
     final roomSchedules = room['schedules'] as List<dynamic>? ?? [];
+
+    // Wide Search: booking time, starts as the full slot and can be edited
+    final slotFrom = (room['fromTime'] ?? _startTimeController.text).toString();
+    final slotTo = (room['toTime'] ?? _endTimeController.text).toString();
+    String bookFrom = slotFrom;
+    String bookTo = slotTo;
+    String? timeError;
 
     _reasonController.clear();
 
@@ -778,19 +828,104 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
                     const SizedBox(height: 12),
 
-                    _buildDetailRow(
-                      Icons.access_time,
-                      'Start Time',
-                      _startTimeController.text,
+                    // Wide Search: editable booking start time
+                    InkWell(
+                      onTap: () async {
+                        final current = _toMinutes(bookFrom);
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: current == null
+                              ? TimeOfDay.now()
+                              : TimeOfDay(
+                                  hour: current ~/ 60,
+                                  minute: current % 60,
+                                ),
+                        );
+                        if (picked != null && context.mounted) {
+                          setSheetState(() {
+                            bookFrom = _formatTime(picked);
+                            timeError = null;
+                          });
+                        }
+                      },
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _buildDetailRow(
+                              Icons.access_time,
+                              'Start Time',
+                              bookFrom,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ],
+                      ),
                     ),
 
                     const SizedBox(height: 12),
 
-                    _buildDetailRow(
-                      Icons.access_time,
-                      'End Time',
-                      _endTimeController.text,
+                    // Wide Search: editable booking end time
+                    InkWell(
+                      onTap: () async {
+                        final current = _toMinutes(bookTo);
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: current == null
+                              ? TimeOfDay.now()
+                              : TimeOfDay(
+                                  hour: current ~/ 60,
+                                  minute: current % 60,
+                                ),
+                        );
+                        if (picked != null && context.mounted) {
+                          setSheetState(() {
+                            bookTo = _formatTime(picked);
+                            timeError = null;
+                          });
+                        }
+                      },
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _buildDetailRow(
+                              Icons.access_time,
+                              'End Time',
+                              bookTo,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ],
+                      ),
                     ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      'Available slot: $slotFrom - $slotTo',
+                      style: const TextStyle(
+                        color: Color(0xFF6B7280),
+                        fontSize: 13,
+                      ),
+                    ),
+
+                    if (timeError != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        timeError ?? '',
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
 
                     const SizedBox(height: 24),
 
@@ -917,8 +1052,35 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                       return;
                                     }
 
-                                    setSheetState(() {});
-                                    await _submitReservation(roomId);
+                                    // Wide Search: check the edited time before booking
+                                    final start = _toMinutes(bookFrom);
+                                    final end = _toMinutes(bookTo);
+                                    final slotStart = _toMinutes(slotFrom);
+                                    final slotEnd = _toMinutes(slotTo);
+
+                                    String? error;
+                                    if (start == null || end == null) {
+                                      error =
+                                          'Please choose a valid start and end time.';
+                                    } else if (start >= end) {
+                                      error =
+                                          'End time must be after the start time.';
+                                    } else if (slotStart != null &&
+                                        slotEnd != null &&
+                                        (start < slotStart || end > slotEnd)) {
+                                      error =
+                                          'Please stay within $slotFrom - $slotTo.';
+                                    }
+
+                                    setSheetState(() => timeError = error);
+                                    if (error != null) return;
+
+                                    await _submitReservation(
+                                      roomId,
+                                      bookFrom,
+                                      bookTo,
+                                    );
+
                                     if (mounted) {
                                       setSheetState(() {});
                                     }

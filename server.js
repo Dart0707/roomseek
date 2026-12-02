@@ -289,8 +289,23 @@ server.get("/api/rooms/availability", async (req, res) => {
         const schedules = schedulesResult.data?.schedules || [];
         const reservations = reservationsResult.data?.reservations || [];
 
-        // Check each room
-        const availableRooms = rooms.map((room) => {
+        // Shortest free piece worth showing, in minutes (smaller leftovers are hidden)
+        const MIN_SLOT_MINUTES = 30;
+
+        // Turn minutes since midnight back into "h:mm AM/PM"
+        const toTimeText = (totalMinutes) => {
+            const hours24 = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            const period = hours24 >= 12 ? "PM" : "AM";
+            const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+
+            return `${hours12}:${String(minutes).padStart(2, "0")} ${period}`;
+        };
+
+        // Check each room (wide search: one result per free piece of time)
+        const availableRooms = [];
+
+        rooms.forEach((room) => {
 
             // Find schedules for this room and weekday
             const roomSchedules = schedules.filter(
@@ -299,57 +314,114 @@ server.get("/api/rooms/availability", async (req, res) => {
                     schedule.day.toLowerCase() === day.toLowerCase()
             );
 
-            // Check whether requested time fits a regular schedule
-            const hasSchedule = roomSchedules.some((schedule) => {
-                const scheduleStart = toMinutes(schedule.fromTime);
-                const scheduleEnd = toMinutes(schedule.toTime);
+            // Keep only the blocks that fit INSIDE the searched time
+            const blocksInsideSearch = roomSchedules.filter((schedule) => {
+                const blockStart = toMinutes(schedule.fromTime);
+                const blockEnd = toMinutes(schedule.toTime);
 
                 return (
-                    scheduleStart !== null &&
-                    scheduleEnd !== null &&
-                    scheduleStart <= selectedStart &&
-                    scheduleEnd >= selectedEnd
+                    blockStart !== null &&
+                    blockEnd !== null &&
+                    blockStart >= selectedStart &&
+                    blockEnd <= selectedEnd
                 );
             });
 
-            // Find overlapping pending or approved reservations
-            const hasReservationConflict = reservations.some(
-                (reservation) => {
-                    if (
-                        reservation.roomId !== room.roomId ||
-                        reservation.date !== date ||
-                        !["PENDING", "APPROVED"].includes(reservation.status)
-                    ) {
-                        return false;
-                    }
-
-                    const existingStart = toMinutes(reservation.fromTime);
-                    const existingEnd = toMinutes(reservation.toTime);
-
-                    if (
-                        existingStart === null ||
-                        existingEnd === null
-                    ) {
-                        return false;
-                    }
-
-                    return (
-                        selectedStart < existingEnd &&
-                        selectedEnd > existingStart
-                    );
-                }
+            // Bookings for this room on this date that still hold the room
+            const roomReservations = reservations.filter(
+                (reservation) =>
+                    reservation.roomId === room.roomId &&
+                    reservation.date === date &&
+                    ["PENDING", "APPROVED"].includes(reservation.status)
             );
 
-            const isAvailable =
-                hasSchedule && !hasReservationConflict;
+            const freeSlots = [];
 
-            return {
-                ...room,
-                isOccupied: !isAvailable,
-                schedules: roomSchedules
-            };
+            blocksInsideSearch.forEach((schedule) => {
+
+                // Start with the whole block as free...
+                let pieces = [
+                    {
+                        start: toMinutes(schedule.fromTime),
+                        end: toMinutes(schedule.toTime)
+                    }
+                ];
+
+                // ...then cut out every booking that overlaps it
+                roomReservations.forEach((reservation) => {
+                    const bookedStart = toMinutes(reservation.fromTime);
+                    const bookedEnd = toMinutes(reservation.toTime);
+
+                    if (bookedStart === null || bookedEnd === null) {
+                        return;
+                    }
+
+                    const nextPieces = [];
+
+                    pieces.forEach((piece) => {
+                        // No overlap: keep the piece as it is
+                        if (bookedEnd <= piece.start || bookedStart >= piece.end) {
+                            nextPieces.push(piece);
+                            return;
+                        }
+
+                        // Free time before the booking
+                        if (bookedStart > piece.start) {
+                            nextPieces.push({ start: piece.start, end: bookedStart });
+                        }
+
+                        // Free time after the booking
+                        if (bookedEnd < piece.end) {
+                            nextPieces.push({ start: bookedEnd, end: piece.end });
+                        }
+                    });
+
+                    pieces = nextPieces;
+                });
+
+                // Keep only pieces long enough to be useful
+                pieces
+                    .filter((piece) => piece.end - piece.start >= MIN_SLOT_MINUTES)
+                    .forEach((piece) => {
+                        freeSlots.push({
+                            schedId: schedule.schedId,
+                            day: schedule.day,
+                            fromTime: toTimeText(piece.start),
+                            toTime: toTimeText(piece.end)
+                        });
+                    });
+            });
+
+            // Earliest slot first
+            freeSlots.sort(
+                (a, b) => toMinutes(a.fromTime) - toMinutes(b.fromTime)
+            );
+
+            // No free time: keep the room once, marked occupied (the screen hides these)
+            if (freeSlots.length === 0) {
+                availableRooms.push({
+                    ...room,
+                    isOccupied: true,
+                    schedules: roomSchedules
+                });
+                return;
+            }
+
+            // One result per free piece, so a room can appear more than once
+            freeSlots.forEach((slot) => {
+                availableRooms.push({
+                    ...room,
+                    isOccupied: false,
+                    schedId: slot.schedId,
+                    fromTime: slot.fromTime,
+                    toTime: slot.toTime,
+                    schedules: [slot]
+                });
+            });
         });
 
+        //End of Wide Search 
+        
         res.json({
             rooms: availableRooms
         });
