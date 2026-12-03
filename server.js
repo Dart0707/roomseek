@@ -328,18 +328,32 @@ server.get("/api/rooms/availability", async (req, res) => {
                     schedule.day.toLowerCase() === day.toLowerCase()
             );
 
-            // Keep only the blocks that fit INSIDE the searched time
-            const blocksInsideSearch = roomSchedules.filter((schedule) => {
-                const blockStart = toMinutes(schedule.fromTime);
-                const blockEnd = toMinutes(schedule.toTime);
+            // Keep only the blocks that fit INSIDE the searched time // Change something here therd
+            const blocksInsideSearch = roomSchedules
+                .map((schedule) => {
+                    const blockStart = toMinutes(schedule.fromTime);
+                    const blockEnd = toMinutes(schedule.toTime);
 
-                return (
-                    blockStart !== null &&
-                    blockEnd !== null &&
-                    blockStart >= selectedStart &&
-                    blockEnd <= selectedEnd
-                );
-            });
+                    if (blockStart === null || blockEnd === null) {
+                        return null;
+                    }
+
+                    // Restrict the schedule to the selected search period
+                    const start = Math.max(blockStart, selectedStart);
+                    const end = Math.min(blockEnd, selectedEnd);
+
+                    // Ignore schedules that don't overlap the search period
+                    if (start >= end) {
+                        return null;
+                    }
+
+                    return {
+                        schedule,
+                        start,
+                        end
+                    };
+                })
+                .filter(Boolean);
 
             // Bookings for this room on this date that still hold the room
             const roomReservations = reservations.filter(
@@ -351,13 +365,12 @@ server.get("/api/rooms/availability", async (req, res) => {
 
             const freeSlots = [];
 
-            blocksInsideSearch.forEach((schedule) => {
+            blocksInsideSearch.forEach(({ schedule, start, end }) => { // Changes also here therd
 
-                // Start with the whole block as free...
                 let pieces = [
                     {
-                        start: toMinutes(schedule.fromTime),
-                        end: toMinutes(schedule.toTime)
+                        start,
+                        end
                     }
                 ];
 
@@ -435,7 +448,7 @@ server.get("/api/rooms/availability", async (req, res) => {
         });
 
         //End of Wide Search 
-        
+
         res.json({
             rooms: availableRooms
         });
