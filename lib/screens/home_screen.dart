@@ -122,100 +122,104 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _status(room['status'].toString()),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 10),
 
-                  // labels
+                  // DATE - top row
+                  Text(
+                    "DATE",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: const Color.fromARGB(255, 175, 175, 175),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+
                   Row(
                     children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          "DATE",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: const Color.fromARGB(255, 175, 175, 175),
-                          ),
-                        ),
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 12,
+                        color: _yellow,
                       ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          "START",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: const Color.fromARGB(255, 175, 175, 175),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Text(
-                          "END",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: const Color.fromARGB(255, 175, 175, 175),
-                          ),
+                      const SizedBox(width: 4),
+                      Text(
+                        DateFormat(
+                          "MMMM d, yyyy",
+                        ).format(DateTime.parse(room['date'])),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
 
-                  // values
+                  const SizedBox(height: 10),
+
+                  // START and END - bottom row
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        flex: 3,
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              size: 12,
-                              color: _yellow,
-                            ),
-                            const SizedBox(width: 4),
                             Text(
-                              DateFormat(
-                                "MM/dd",
-                              ).format(DateTime.parse(room['date'])),
+                              "START",
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
+                                color: const Color.fromARGB(255, 175, 175, 175),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: Row(
-                          children: [
-                            Icon(Icons.schedule, size: 12, color: _yellow),
-                            const SizedBox(width: 4),
-                            Text(
-                              room['fromTime'].toString(),
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(Icons.schedule, size: 12, color: _yellow),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    room['fromTime'].toString(),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
+
                       Expanded(
-                        flex: 4,
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.schedule, size: 12, color: _yellow),
-                            const SizedBox(width: 4),
                             Text(
-                              room['toTime'].toString(),
+                              "END",
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
+                                color: const Color.fromARGB(255, 175, 175, 175),
                               ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(Icons.schedule, size: 12, color: _yellow),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    room['toTime'].toString(),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -458,12 +462,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final approvedRooms =
-        _rooms.where((r) => r['status'].toString() == 'APPROVED').toList();
-    final pendingRooms =
-        _rooms.where((r) => r['status'].toString() == 'PENDING').toList();
-    final declinedRooms =
-        _rooms.where((r) => r['status'].toString() == 'REJECTED').toList();
+    final approvedRooms = _rooms
+        .where((r) => r['status'].toString() == 'APPROVED')
+        .toList();
+    final pendingRooms = _rooms
+        .where((r) => r['status'].toString() == 'PENDING')
+        .toList();
+    final declinedRooms = _rooms
+        .where((r) => r['status'].toString() == 'REJECTED')
+        .toList();
 
     return Scaffold(
       appBar: PreferredSize(
