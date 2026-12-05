@@ -293,172 +293,222 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
           ),
 
-          // DATE
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Date',
-                  style: TextStyle(
+          // COLLAPSIBLE FILTER DROPDOWN
+          Container(
+            margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Theme(
+              data: Theme.of(
+                context,
+              ).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                initiallyExpanded: true,
+                tilePadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                childrenPadding: const EdgeInsets.only(bottom: 20),
+                iconColor: const Color(0xFF111827),
+                collapsedIconColor: const Color(0xFF6B7280),
+                title: Text(
+                  'Filter Availability',
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF111827),
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                    color: const Color(0xFF111827),
                   ),
                 ),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _dateController,
-                  readOnly: true,
-                  onTap: () => _selectDate(context),
-                  decoration: InputDecoration(
-                    hintText: 'DD/MM/YYYY',
-                    hintStyle: const TextStyle(color: Color(0xFF6B7280)),
-                    filled: true,
-                    fillColor: Colors.white,
-                    suffixIcon: const Icon(
-                      Icons.calendar_today_outlined,
-                      color: Color(0xFF6B7280),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // START AND END TIME
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Start Time',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
+                children: [
+                  // DATE
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Date',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF111827),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _startTimeController,
-                        readOnly: true,
-                        onTap: () => _selectTime(context, _startTimeController),
-                        decoration: InputDecoration(
-                          hintText: '10:00 AM',
-                          filled: true,
-                          fillColor: Colors.white,
-                          suffixIcon: const Icon(
-                            Icons.access_time,
-                            color: Color(0xFF6B7280),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFD1D5DB),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _dateController,
+                          readOnly: true,
+                          onTap: () => _selectDate(context),
+                          decoration: InputDecoration(
+                            hintText: 'DD/MM/YYYY',
+                            hintStyle: const TextStyle(
+                              color: Color(0xFF6B7280),
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            suffixIcon: const Icon(
+                              Icons.calendar_today_outlined,
+                              color: Color(0xFF6B7280),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFD1D5DB),
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
                             ),
                           ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'End Time',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _endTimeController,
-                        readOnly: true,
-                        onTap: () => _selectTime(context, _endTimeController),
-                        decoration: InputDecoration(
-                          hintText: '11:00 AM',
-                          filled: true,
-                          fillColor: Colors.white,
-                          suffixIcon: const Icon(
-                            Icons.access_time,
-                            color: Color(0xFF6B7280),
+
+                  const SizedBox(height: 16),
+
+                  // START AND END TIME
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Start Time',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF111827),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                controller: _startTimeController,
+                                readOnly: true,
+                                onTap: () =>
+                                    _selectTime(context, _startTimeController),
+                                decoration: InputDecoration(
+                                  hintText: '10:00 AM',
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  suffixIcon: const Icon(
+                                    Icons.access_time,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFFD1D5DB),
+                                    ),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          border: OutlineInputBorder(
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'End Time',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF111827),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                controller: _endTimeController,
+                                readOnly: true,
+                                onTap: () =>
+                                    _selectTime(context, _endTimeController),
+                                decoration: InputDecoration(
+                                  hintText: '11:00 AM',
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  suffixIcon: const Icon(
+                                    Icons.access_time,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFFD1D5DB),
+                                    ),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // CHECK AVAILABILITY BUTTON
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        onPressed: _checkAvailability,
+                        icon: const Icon(Icons.search),
+                        label: const Text(
+                          'Check Availability',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF59E0B),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFD1D5DB),
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // CHECK AVAILABILITY BUTTON
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: _checkAvailability,
-                icon: const Icon(Icons.search),
-                label: const Text(
-                  'Check Availability',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF59E0B),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                ],
               ),
             ),
           ),
@@ -606,7 +656,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
                           final dayText = _selectedDate == null
                               ? 'N/A'
-                              : "${_selectedDate!.month}/${_selectedDate!.day}";
+                              : [
+                                  'MON',
+                                  'TUE',
+                                  'WED',
+                                  'THU',
+                                  'FRI',
+                                  'SAT',
+                                  'SUN',
+                                ][_selectedDate!.weekday - 1];
 
                           return GestureDetector(
                             onTap: () => _showRoomDetails(
@@ -666,7 +724,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                           children: [
                                             Expanded(
                                               child: _buildInfoColumn(
-                                                label: 'DATE',
+                                                label: 'DAY',
                                                 icon: Icons
                                                     .calendar_today_outlined,
                                                 value: dayText,
@@ -923,7 +981,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     const SizedBox(height: 8),
 
                     Text(
-                      'Chosen slot: $slotFrom - $slotTo',
+                      'Available slot: $slotFrom - $slotTo',
                       style: const TextStyle(
                         color: Color(0xFF6B7280),
                         fontSize: 13,
